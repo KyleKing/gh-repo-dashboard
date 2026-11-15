@@ -174,6 +174,57 @@ func TestFindOpensFromBothViews(t *testing.T) {
 	}
 }
 
+func TestFindScopeLabelMatchesTheReposSearched(t *testing.T) {
+	t.Parallel()
+
+	open := func(m Model, key rune) Model {
+		updated, _ := m.Update(keyPress(key))
+
+		return mustModel(t, updated)
+	}
+
+	fleet := open(paletteFleet(), ';')
+	focused := paletteFleet()
+	focused.viewMode, focused.selectedRepo = ViewModeRepoDetail, "/dev/alpha"
+	focused = open(focused, ' ')
+
+	tests := []struct {
+		name      string
+		model     Model
+		query     string
+		wantScope string
+		wantRepos int
+	}{
+		{"from the list", fleet, "", "all repos", 2},
+		{"from a repo", focused, "", "this repo", 1},
+		{"widened from a repo", focused, "* ", "all repos", 2},
+	}
+
+	for _, tt := range tests {
+		t.Run(tt.name, func(t *testing.T) {
+			t.Parallel()
+
+			m := tt.model
+			m.paletteInput.SetValue(tt.query)
+
+			repos := 0
+			for _, r := range m.findResults() {
+				if r.kind == findRepo {
+					repos++
+				}
+			}
+
+			if repos != tt.wantRepos {
+				t.Errorf("found %d repos, want %d", repos, tt.wantRepos)
+			}
+
+			if got := m.paletteFacts(0)[0].Text; got != "scope: "+tt.wantScope {
+				t.Errorf("scope fact = %q, want %q", got, "scope: "+tt.wantScope)
+			}
+		})
+	}
+}
+
 func TestEnterOpensTheRepoOnTheObjectsPanel(t *testing.T) {
 	t.Parallel()
 

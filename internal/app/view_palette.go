@@ -28,7 +28,7 @@ const paletteMaxResults = 200
 // scope covers every discovered repo.
 func (m Model) findResults() []findResult {
 	q := parseFindQuery(m.paletteInput.Value())
-	fleet := m.paletteFleetScope || q.fleet
+	fleet := m.findsFleetWide(q)
 
 	var results []findResult
 	if q.wants(findRepo) {
@@ -54,9 +54,15 @@ func (m Model) findResults() []findResult {
 	return results
 }
 
+// findsFleetWide reports whether q runs over every repo: the find was opened
+// outside a focused repo, or the query widened itself with "*".
+func (m Model) findsFleetWide(q findQuery) bool {
+	return m.paletteFleetScope || q.fleet
+}
+
 // paletteScopePaths is the repo set the query runs over.
 func (m Model) paletteScopePaths(fleet bool) []string {
-	if fleet || m.viewMode != ViewModeRepoDetail {
+	if fleet {
 		return m.filteredPaths
 	}
 
@@ -562,7 +568,7 @@ func (m Model) renderPalette(results []findResult) string {
 
 func (m Model) paletteFacts(matches int) []frame.Fact {
 	scope := "this repo"
-	if m.paletteFleetScope || parseFindQuery(m.paletteInput.Value()).fleet {
+	if m.findsFleetWide(parseFindQuery(m.paletteInput.Value())) {
 		scope = "all repos"
 	}
 
