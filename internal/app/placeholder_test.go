@@ -84,8 +84,15 @@ func TestRepoList_DiscoveringIsDistinctFromNoRepos(t *testing.T) {
 	}
 
 	m.loading = false
-	if got := m.renderTable(); !strings.Contains(got, "No repositories found") {
-		t.Errorf("once settled with no repos, got %q", got)
+	got := m.renderTable()
+	for _, want := range []string{"No repositories found under /dev", "Set scan_paths in"} {
+		if !strings.Contains(got, want) {
+			t.Errorf("once settled with no repos, got %q, want %q", got, want)
+		}
+	}
+
+	if footer := footerLine(m); strings.Contains(footer, "[f]") || strings.Contains(footer, "[s]") {
+		t.Errorf("the footer offers filter or sort with nothing to act on: %q", footer)
 	}
 }
 

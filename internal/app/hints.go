@@ -1,6 +1,7 @@
 package app
 
 import (
+	"slices"
 	"strings"
 
 	"github.com/kyleking/aragonite/tui/keyhint"
@@ -20,6 +21,9 @@ const (
 	pendingHintPriority = 100
 )
 
+// emptyListDropped are the hints that do nothing on a list with no repos.
+var emptyListDropped = []string{"f", "s", "/", markToggleKey, actionLeader}
+
 func (m Model) listHints() []keyhint.Hint {
 	switch m.viewMode { //nolint:exhaustive // every other view shows the list's own keys
 	case ViewModeFilter:
@@ -29,6 +33,9 @@ func (m Model) listHints() []keyhint.Hint {
 	}
 
 	hints := listKeyHints(m.detailHints(), m.markSummary())
+	if len(m.repoPaths) == 0 && !m.loading {
+		hints = slices.DeleteFunc(hints, func(h keyhint.Hint) bool { return slices.Contains(emptyListDropped, h.Key) })
+	}
 
 	if m.pendingOperator == "" {
 		return hints

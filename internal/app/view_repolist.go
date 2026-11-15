@@ -15,6 +15,7 @@ import (
 	"github.com/kyleking/aragonite/tui/table"
 	"github.com/kyleking/aragonite/vcs"
 
+	"github.com/kyleking/gh-repo-dashboard/internal/config"
 	"github.com/kyleking/gh-repo-dashboard/internal/models"
 	"github.com/kyleking/gh-repo-dashboard/internal/ui/styles"
 )
@@ -257,6 +258,22 @@ func (m Model) rowSummary(path string) models.RepoSummary {
 	return summary
 }
 
+// noReposHeadline names the roots that were scanned and the file that sets them.
+func (m Model) noReposHeadline() string {
+	lines := []string{"No repositories found under " + strings.Join(m.scanPaths, ", ")}
+
+	if path, err := config.Path(); err == nil {
+		lines = append(lines, "Set scan_paths in "+path)
+	}
+
+	limit := max(m.viewWidth()-emptyBoxChrome, 1)
+	for i, line := range lines {
+		lines[i] = table.Truncate(line, limit)
+	}
+
+	return strings.Join(lines, "\n")
+}
+
 func (m Model) renderTable() string {
 	if len(m.filteredPaths) == 0 {
 		if m.loading {
@@ -267,8 +284,7 @@ func (m Model) renderTable() string {
 				"Press f to change filters, / to clear the search.")
 		}
 
-		return m.emptyPlaceholder("No repositories found",
-			"Nothing was discovered under the configured scan paths.")
+		return m.emptyPlaceholder(m.noReposHeadline(), "")
 	}
 
 	compact := m.isCompact()
@@ -317,6 +333,9 @@ const (
 )
 
 const groupRuleCount = 2
+
+// emptyBoxChrome is the border and horizontal padding around an empty-state box.
+const emptyBoxChrome = 2 + 2*emptyStateHPad
 
 // visibleRepoRange returns the half-open slice of filteredPaths that fits the
 // window, keeping the cursor near the middle. The rowHeight argument is how
