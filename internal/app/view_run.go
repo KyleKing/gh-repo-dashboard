@@ -114,7 +114,5 @@ func runHints(running bool) []keyhint.Hint {
 		return append(hints, keyhint.Hint{Key: keyCtrlC, What: "cancel", Priority: 9})
 	}
 
-	return append(hints,
-		keyhint.Hint{Key: keyEsc, What: descBack, Priority: 9},
-		keyhint.Hint{Key: "q", What: nameQuit, Priority: 4})
+	return append(hints, keyhint.Hint{Key: keyEsc + "/q", What: descBack, Priority: 9})
 }

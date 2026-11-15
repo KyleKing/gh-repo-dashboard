@@ -52,7 +52,7 @@ unreachable. This is the floor, not the answer.
 bracket notation), `!` stays the operator prefix it already is. Cheap, mnemonic, and
 it stops one key meaning two things. Says nothing about selection.
 
-**Add Visual mode and let operators take a selection.** `x` (or `space`) toggles the
+**Add Visual mode and let operators take a selection.** `m` (originally `x`) toggles the
 row under the cursor, `V` enters a line-wise mode where motions extend the marks, and
 any operator run with marks live acts on them instead of prompting for a text object.
 `sr` stops being unreachable. The verb menu becomes the discoverable front door to
@@ -85,7 +85,7 @@ without a second indicator:
 The menu's batch verbs act on the marks when there are marks, and ask for a text
 object when there are none, which is the discoverable path. The `!` grammar always
 asks for its object, because `sr` already names the marked repos: consuming them
-before the object would retire a text object rather than fill one. `x` is what
+before the object would retire a text object rather than fill one. `m` is what
 finally fills `sr`, so `!fsr` became a sentence the keyboard can say.
 
 ## What broke
@@ -108,23 +108,23 @@ title, and the `sr` object's own name. `:select` keeps its name as a command ver
 
 ## What the build settled
 
-**`x` for the toggle.** In a vim-paradigm TUI, `t` (till), `c` (change), `m`
-(mark), `d`, `y`, `w`, `e`, and `b` are all motions or operators worth keeping
-free. `x` is delete-char, which a read-mostly dashboard will never want, so it is
-the letter with the least future value.
+**`m` for the toggle.** It began as `x`, and moved to `m` once the family of
+terminal tools agreed that `x` removes or dismisses the thing under the cursor and
+never marks it, and that `space` stays free as the leader. `m` is the mark key in
+dired and unbound at the top level here.
 
 **Marking steps past the row.** One key held down marks a run, the way ranger and
-lf behave, rather than alternating `x` and `j`.
+lf behave, rather than alternating `m` and `j`.
 
 **The range shows over the marks rather than merging into them.** Leaving visual
 mode restores whatever was marked before it opened, so `V` can never silently eat
-a set built with `x`.
+a set built with `m`.
 
 ## Still open
 
 - Whether the PRs tab gets marks. It stays a repo-list idea until a batch verb over
   pull requests exists to justify it
-- `x` also clears the predicate in the filter dock. Different mode, no collision
-  today, but two meanings for one letter is worth revisiting
+- `x` clears the predicate in the filter dock, which is the family's meaning of
+  `x` (remove the thing under the cursor)
 - Counted motions (`5j`) and structural ones (`}`), which the table above lists as
   a gap and this change did not close

@@ -105,8 +105,7 @@ func listKeyHints(detail []keyhint.Hint, marked string) []keyhint.Hint {
 func filterPanelFooter(hasPredicate bool) []keyhint.Hint {
 	hints := []keyhint.Hint{
 		{Key: "*", What: "clear", Priority: 4},
-		{Key: keyEsc, What: descClose, Priority: 7},
-		{Key: "q", What: nameQuit, Priority: 8},
+		{Key: keyEsc + "/q", What: descClose, Priority: 7},
 	}
 	if hasPredicate {
 		hints = append(hints, keyhint.Hint{Key: "x", What: "drop predicate", Priority: 3})
@@ -122,7 +121,6 @@ func sortPanelFooter() []keyhint.Hint {
 	return []keyhint.Hint{
 		{Key: keyBracketPair, What: "reorder", Priority: 4},
 		{Key: "*", What: "reset", Priority: 3},
-		{Key: keyEsc, What: descClose, Priority: 7},
-		{Key: "q", What: nameQuit, Priority: 8},
+		{Key: keyEsc + "/q", What: descClose, Priority: 7},
 	}
 }

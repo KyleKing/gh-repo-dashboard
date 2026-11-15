@@ -335,7 +335,7 @@ func (m Model) handlePreviewKey(msg tea.KeyMsg) (tea.Model, tea.Cmd) {
 	rows := len(m.preview.rows)
 
 	switch {
-	case key.Matches(msg, m.keys.Quit):
+	case msg.String() == keyCtrlC:
 		return m, tea.Quit
 	case key.Matches(msg, m.keys.Help):
 		return m.openHelp(), nil
@@ -395,7 +395,7 @@ func (m Model) handleLogKey(msg tea.KeyMsg) (tea.Model, tea.Cmd) {
 	switch {
 	case msg.String() == keyCtrlC && m.run.running:
 		return m.cancelRun(), nil
-	case key.Matches(msg, m.keys.Quit) && !m.run.running:
+	case msg.String() == keyCtrlC:
 		return m, tea.Quit
 	case key.Matches(msg, m.keys.Help):
 		return m.openHelp(), nil

@@ -112,9 +112,8 @@ func (m Model) helpHints() []keyhint.Hint {
 
 	return []keyhint.Hint{
 		{Key: keyNavPair, What: descScroll, Priority: 3},
-		{Key: keyEsc, What: back, Priority: 5},
+		{Key: keyEsc + "/q", What: back, Priority: 5},
 		{Key: "?", What: descClose, Priority: 4},
-		{Key: "q", What: nameQuit, Priority: 2},
 	}
 }
 
@@ -141,7 +140,9 @@ func (m Model) handleHelpKey(msg tea.KeyMsg) (tea.Model, tea.Cmd) {
 		return m.closeHelp(), nil
 	case "?":
 		return m.closeHelp(), nil
-	case "q", keyCtrlC:
+	case "q":
+		return m.closeHelp(), nil
+	case keyCtrlC:
 		return m, tea.Quit
 	case "j", keyDown:
 		m.helpAt++
@@ -255,29 +256,27 @@ func detailHelpTree() []keyhint.Hint {
 		{Key: keyEnter, What: "into the detail pane, where j/k scroll and esc returns"},
 		{Key: "O", What: "the selected branch full screen, or the checkout's repo"},
 		{Key: "space", What: "find within this repo: #12, b/s/n/r then a space, * fleet-wide"},
-		{Key: keyEsc, What: "back to the list"},
+		{Key: keyEsc + "/q", What: "back to the list"},
 		{What: "doing", Head: true},
 		{Key: shellKey, What: "a shell in the selected item's repo, back here on exit"},
 		{Key: actionLeader, What: "verbs for the focused panel's selection", Kids: panelVerbHints()},
 		{Key: "r", What: legendRefresh},
 		{What: "general", Head: true},
 		{Key: "?", What: legendHelp},
-		{Key: "q", What: nameQuit},
 	}
 }
 
 func branchHelpTree() []keyhint.Hint {
 	return []keyhint.Hint{
-		{Key: "b", What: "copy the branch name"},
+		{Key: "y", What: "copy the branch name"},
 		{Key: "c", What: "switch to it"},
 		{Key: "p", What: "push it with its tags"},
 		{Key: "N", What: "open a PR for it"},
 		{Key: "o", What: "open its PR in the browser"},
 		{Key: "M", What: "squash-merge its PR and delete the branch"},
 		{Key: "r", What: legendRefresh},
-		{Key: keyEsc, What: "back to the repo"},
+		{Key: keyEsc + "/q", What: "back to the repo"},
 		{Key: "?", What: legendHelp},
-		{Key: "q", What: nameQuit},
 	}
 }
 
@@ -293,10 +292,10 @@ func paletteHelpTree() []keyhint.Hint {
 		{Key: keyEsc, What: descClose},
 		{What: "results", Head: true},
 		{Key: keyNavPair, What: "a result"},
-		{Key: keyTab + "/" + markToggleKey, What: "mark the result and step past it"},
+		{Key: markToggleKey, What: "mark the result and step past it"},
 		{Key: actionLeader, What: "verbs for the marked results, or every match", Kids: paletteVerbHints()},
 		{Key: "/", What: "back to the query line, as does i"},
-		{Key: "q", What: nameQuit},
+		{Key: "q", What: descClose},
 	}
 }
 
@@ -327,9 +326,8 @@ func previewHelpTree() []keyhint.Hint {
 	return []keyhint.Hint{
 		{Key: keyNavPair, What: "a repo"},
 		{Key: keyEnter, What: "run on every repo listed, after a prompt when the task asks first"},
-		{Key: keyEsc, What: "back without running"},
+		{Key: keyEsc + "/q", What: "back without running"},
 		{Key: "?", What: legendHelp},
-		{Key: "q", What: nameQuit},
 	}
 }
 
@@ -338,9 +336,8 @@ func runHelpTree() []keyhint.Hint {
 		{Key: keyNavPair, What: "a repo"},
 		{Key: keyEnter, What: "that repo's log"},
 		{Key: keyCtrlC, What: "cancel the run: running repos stop and queued repos are canceled"},
-		{Key: keyEsc, What: "back, once the run has finished"},
+		{Key: keyEsc + "/q", What: "back, once the run has finished"},
 		{Key: "?", What: legendHelp},
-		{Key: "q", What: "quit, once the run has finished"},
 	}
 }
 
@@ -349,7 +346,7 @@ func logHelpTree() []keyhint.Hint {
 		{Key: keyNavPair, What: "scroll a line"},
 		{Key: "pgup/pgdn", What: "scroll a page"},
 		{Key: keysEnds, What: descEnds},
-		{Key: keyEsc, What: "back to the run"},
+		{Key: keyEsc + "/q", What: "back to the run"},
 		{Key: "?", What: legendHelp},
 	}
 }
@@ -360,8 +357,7 @@ func prMapHelpTree() []keyhint.Hint {
 		{Key: keysEnds, What: descEnds},
 		{Key: keyEnter, What: "open the repo the row belongs to"},
 		{Key: "o", What: "open the pull request in the browser"},
-		{Key: keyEsc, What: "back to the list"},
+		{Key: keyEsc + "/q", What: "back to the list"},
 		{Key: "?", What: legendHelp},
-		{Key: "q", What: nameQuit},
 	}
 }

@@ -258,7 +258,7 @@ func TestPaletteRendersItsMatchesAndFooter(t *testing.T) {
 	}
 
 	rendered = plainText(m.focusPaletteResults().renderScreen())
-	for _, want := range []string{"[a]ct on set", "[tab] mark", "[/] edit query"} {
+	for _, want := range []string{"[a]ct on set", "[m]ark", "[/] edit query"} {
 		if !strings.Contains(rendered, want) {
 			t.Errorf("the results footer is missing %q:\n%s", want, rendered)
 		}
@@ -312,7 +312,8 @@ func TestPaletteFocusMovesBetweenTheQueryAndTheResults(t *testing.T) {
 		{"down moves in", []tea.KeyPressMsg{down}, "", true, false, 0},
 		{"ctrl-n moves in", []tea.KeyPressMsg{ctrlN}, "", true, false, 0},
 		{"a opens the verbs from the results", []tea.KeyPressMsg{down, keyPress('a')}, "", true, true, 0},
-		{"tab marks from the results", []tea.KeyPressMsg{down, tab, tab}, "", true, false, 2},
+		{"m marks from the results", []tea.KeyPressMsg{down, keyPress('m'), keyPress('m')}, "", true, false, 2},
+		{"tab returns to the query", []tea.KeyPressMsg{down, tab, keyPress('b')}, "b", false, false, 0},
 		{"slash returns to the query", []tea.KeyPressMsg{down, keyPress('/'), keyPress('a')}, "a", false, false, 0},
 		{"i returns to the query", []tea.KeyPressMsg{down, keyPress('i'), keyPress('b')}, "b", false, false, 0},
 	}
@@ -342,7 +343,7 @@ func TestPaletteFocusMovesBetweenTheQueryAndTheResults(t *testing.T) {
 	}
 }
 
-func TestPaletteQuitPathsEndTheProgramFromEitherFocus(t *testing.T) {
+func TestPaletteQuitPathsFromEitherFocus(t *testing.T) {
 	t.Parallel()
 
 	opened, _ := paletteFleet().openPalette()
@@ -355,11 +356,15 @@ func TestPaletteQuitPathsEndTheProgramFromEitherFocus(t *testing.T) {
 	}{
 		"ctrl-c in the query":   {query, tea.KeyPressMsg{Code: 'c', Mod: tea.ModCtrl}},
 		"ctrl-c in the results": {results, tea.KeyPressMsg{Code: 'c', Mod: tea.ModCtrl}},
-		"q in the results":      {results, keyPress('q')},
 	} {
 		if _, cmd := tt.m.Update(tt.key); cmd == nil {
 			t.Errorf("%s did not quit", name)
 		}
+	}
+
+	closed, _ := results.Update(keyPress('q'))
+	if got := mustModel(t, closed).viewMode; got == ViewModePalette {
+		t.Error("q in the results should close the find, not quit")
 	}
 
 	next, _ := query.Update(keyPress('q'))

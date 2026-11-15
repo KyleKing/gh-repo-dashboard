@@ -593,8 +593,47 @@ func TestRunKeysAfterCompletion(t *testing.T) {
 		t.Errorf("back after completion should return to repo list, got %v", m2.viewMode)
 	}
 
-	_, cmd := m.Update(keyPress('q'))
-	if cmd == nil {
-		t.Error("quit after completion should return a command")
+	back, cmd := m.Update(keyPress('q'))
+	if cmd != nil || mustModel(t, back).viewMode != ViewModeRepoList {
+		t.Error("q after completion should go back, not quit")
+	}
+
+	if _, cmd := m.Update(tea.KeyPressMsg{Code: 'c', Mod: tea.ModCtrl}); cmd == nil {
+		t.Error("ctrl-c after completion should quit")
+	}
+}
+
+func TestQQuitsOnlyFromATopLevelView(t *testing.T) {
+	t.Parallel()
+
+	tests := []struct {
+		name string
+		mode ViewMode
+		want ViewMode
+	}{
+		{"filter panel closes", ViewModeFilter, ViewModeRepoList},
+		{"sort panel closes", ViewModeSort, ViewModeRepoList},
+		{"focused repo goes back", ViewModeRepoDetail, ViewModeRepoList},
+		{"branch goes back", ViewModeBranchDetail, ViewModeRepoDetail},
+		{"PR map goes back", ViewModePRMap, ViewModeRepoList},
+		{"help closes", ViewModeHelp, ViewModeRepoList},
+	}
+
+	for _, tt := range tests {
+		t.Run(tt.name, func(t *testing.T) {
+			t.Parallel()
+
+			m := newListModel(testRepo1Path)
+			m.viewMode, m.helpFrom, m.selectedRepo = tt.mode, ViewModeRepoList, testRepo1Path
+
+			next, cmd := m.Update(keyPress('q'))
+			if got := mustModel(t, next).viewMode; got != tt.want || cmd != nil {
+				t.Errorf("q left %v for %v with cmd %v, want %v and no quit", tt.mode, got, cmd != nil, tt.want)
+			}
+		})
+	}
+
+	if _, cmd := newListModel(testRepo1Path).Update(keyPress('q')); cmd == nil {
+		t.Error("q on the repo list should quit")
 	}
 }

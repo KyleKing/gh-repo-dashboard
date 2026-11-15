@@ -707,7 +707,7 @@ func (m Model) handlePRMapKey(msg tea.KeyMsg) (tea.Model, tea.Cmd) {
 	entries := m.buildPRMap()
 
 	switch {
-	case key.Matches(msg, m.keys.Quit):
+	case msg.String() == keyCtrlC:
 		return m, tea.Quit
 
 	case key.Matches(msg, m.keys.Back):
@@ -1123,7 +1123,7 @@ func (m Model) handleDetailKey(msg tea.KeyMsg) (tea.Model, tea.Cmd) {
 	}
 
 	switch {
-	case key.Matches(msg, m.keys.Quit):
+	case msg.String() == keyCtrlC:
 		return m, tea.Quit
 
 	case key.Matches(msg, m.keys.Back):
@@ -1195,7 +1195,7 @@ func (m Model) handlePanelMoveKey(msg tea.KeyMsg, panels []panelContent) (tea.Mo
 // write actions still apply to the item the pane is describing.
 func (m Model) handleDetailPaneKey(msg tea.KeyMsg) (tea.Model, tea.Cmd) {
 	switch {
-	case key.Matches(msg, m.keys.Quit):
+	case msg.String() == keyCtrlC:
 		return m, tea.Quit
 
 	case key.Matches(msg, m.keys.Back), key.Matches(msg, m.keys.Left):
@@ -1655,7 +1655,7 @@ func (m Model) openRepo(path string) (tea.Model, tea.Cmd) {
 
 func (m Model) handleBranchDetailKey(msg tea.KeyMsg) (tea.Model, tea.Cmd) {
 	switch {
-	case key.Matches(msg, m.keys.Quit):
+	case msg.String() == keyCtrlC:
 		return m, tea.Quit
 
 	case key.Matches(msg, m.keys.Back):
@@ -1809,7 +1809,7 @@ func (m Model) switchScope() (tea.Model, tea.Cmd) {
 
 func (m Model) handleFilterKey(msg tea.KeyMsg) (tea.Model, tea.Cmd) {
 	switch {
-	case key.Matches(msg, m.keys.Quit):
+	case msg.String() == keyCtrlC:
 		return m, tea.Quit
 
 	case key.Matches(msg, m.keys.Back):
@@ -1845,7 +1845,7 @@ func (m Model) handleFilterKey(msg tea.KeyMsg) (tea.Model, tea.Cmd) {
 
 func (m Model) handleSortKey(msg tea.KeyMsg) (tea.Model, tea.Cmd) {
 	switch {
-	case key.Matches(msg, m.keys.Quit):
+	case msg.String() == keyCtrlC:
 		return m, tea.Quit
 
 	case key.Matches(msg, m.keys.Back):

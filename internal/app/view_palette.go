@@ -308,17 +308,17 @@ func (m Model) handlePaletteResultsKey(msg tea.KeyMsg, results []findResult) (te
 		return m.closePalette()
 
 	case "q":
-		return m, tea.Quit
+		return m.closePalette()
 
 	case "?":
 		return m.openHelp(), nil
 
-	case "/", "i":
+	case "/", "i", keyTab:
 		m.paletteResults = false
 
 		return m, m.paletteInput.Focus()
 
-	case keyTab, markToggleKey:
+	case markToggleKey:
 		return m.togglePaletteMark(results)
 
 	case actionLeader:
@@ -667,7 +667,7 @@ func paletteHints(actions, results bool) []keyhint.Hint {
 	case results:
 		return []keyhint.Hint{
 			{Key: keyEnter, What: descOpen, Priority: 5},
-			{Key: keyTab, What: "mark", Priority: 3},
+			{Key: markToggleKey, What: "mark", Priority: 3},
 			{Key: actionLeader, What: "act on set", Priority: 2},
 			{Key: "/", What: "edit query", Priority: 4},
 			{Key: keyNavPair, What: descNav, Priority: 1},

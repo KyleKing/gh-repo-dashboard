@@ -325,7 +325,7 @@ func hintBindings(hints []keyhint.Hint) []keyusage.Binding {
 // paletteBindings are the keys that act on the results; the query line takes text.
 func paletteBindings(k KeyMap) []keyusage.Binding {
 	return slices.Concat(bindings(k.Quit, k.Help, k.Back, k.Up, k.Down), []keyusage.Binding{
-		{Keys: []string{keyTab, markToggleKey}, What: "mark the result"},
+		{Keys: []string{markToggleKey}, What: "mark the result"},
 		{Keys: []string{"/", "i"}, What: "back to the query"},
 		{Keys: []string{actionLeader}, What: "verbs", Kids: hintBindings(paletteVerbHints())},
 	})

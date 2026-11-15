@@ -141,8 +141,8 @@ func TestRunViewCtrlCCancelsARunningTask(t *testing.T) {
 	if m.run.running || m.run.count(tasks.StatusCanceled) != 2 {
 		t.Errorf("canceled run = %+v; want both repos canceled and nothing running", m.run)
 	}
-	if _, cmd := m.Update(keyPress('q')); cmd == nil {
-		t.Error("q should quit once the run is over")
+	if _, cmd := m.Update(tea.KeyPressMsg{Code: 'c', Mod: tea.ModCtrl}); cmd == nil {
+		t.Error("ctrl-c should quit once the run is over")
 	}
 }
 

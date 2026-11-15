@@ -261,10 +261,8 @@ func (m Model) handleRunKey(msg tea.KeyMsg) (tea.Model, tea.Cmd) {
 		return m.openHelp(), nil
 	case msg.String() == keyCtrlC && m.run.running:
 		return m.cancelRun(), nil
-	case key.Matches(msg, m.keys.Quit):
-		if !m.run.running {
-			return m, tea.Quit
-		}
+	case msg.String() == keyCtrlC:
+		return m, tea.Quit
 	case key.Matches(msg, m.keys.Back):
 		if !m.run.running {
 			m.viewMode = m.run.returnMode

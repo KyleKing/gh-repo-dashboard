@@ -11,21 +11,21 @@ start.
 |-----|--------|
 | `j` / `k` | Move down / up |
 | `enter` | Open the repo under the cursor |
-| `esc` | Go back |
+| `esc` | Go back one level, never quit |
 | `/` | Fuzzy search by name |
 | `f` / `s` | Filter and sort panels, floating at the bottom right |
 | `:` | Command mode |
 | `r` | Refresh, clearing caches |
-| `x` / `V` | Mark the row under the cursor / open a line-wise range motions extend |
+| `m` / `V` | Mark the row under the cursor / open a line-wise range motions extend |
 | `a` | Verbs for what is marked, or for whatever the current view has selected |
 | `!` | Batch operator, then a text object |
 | `T` / `R` / `tab` | Switch to the Tasks tab, back to Repos, or to the other tab |
 | `?` | Help legend |
-| `q` | Quit |
+| `q` | Quit from the list or the Tasks tab, and go back or close elsewhere |
 
 Batch operations use a vim-style operator plus a text object, so `!f` alone
-waits for a scope. `x` marks rows and `sr` is the text object naming them, so
-`x x x !fsr` fetches three repos you pointed at. See
+waits for a scope. `m` marks rows and `sr` is the text object naming them, so
+`m m m !fsr` fetches three repos you pointed at. See
 [batch operations](./batch-operations.md).
 
 Everything that writes lives behind `a` rather than on a key of its own, which
@@ -88,10 +88,10 @@ branches, stashes, notes, or repos, or plain text to search everything. `enter`
 opens the highlighted result where it lives.
 
 `tab`, `down`, or `ctrl-n` moves focus into the results, where letters are
-commands: `j`/`k` move, `tab` or `x` marks a row, and `a` offers verbs for the
+commands: `j`/`k` move, `m` marks a row, `tab` returns to the query line, and `a` offers verbs for the
 marked set (or every match), including committing its repos to the marked-repos
 text object so batch operators compose with the find. `/` or `i` returns to the
-query line, and `?` shows this legend. `ctrl-c` quits from either focus.
+query line, and `?` shows this legend. `q` closes the find from the results, and `ctrl-c` quits from either focus.
 
 Launched from inside a repository, the scan finds only that one repo and the
 detail view opens straight away. `esc` still steps back to the one-row list.
@@ -191,8 +191,9 @@ template drift, and due tasks show in NEEDS but never move a repo up, so chores
 do not bury real work. Sorting by anything else (`s`) turns the groups off.
 
 Below 100 columns each repo is a two-line record. The first line holds the name,
-branch, and PRs, and the second holds the NEEDS tokens followed by the age, so
-failing CI still shows.
+branch, and PRs, and the second holds the NEEDS tokens with the age against the
+right edge, so failing CI still shows. The records fit down to 50 columns. A
+narrower terminal shows a resize message in place of the dashboard.
 
 Pull requests and CI draw from the last cache the moment a repo's summary loads,
 however old, and fresh reads replace them as they land. A value still waiting on a

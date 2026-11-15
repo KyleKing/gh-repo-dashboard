@@ -259,9 +259,8 @@ func previewHints(confirm bool) []keyhint.Hint {
 	return []keyhint.Hint{
 		{Key: keyNavPair, What: descNav, Priority: 4},
 		run,
-		{Key: keyEsc, What: descBack, Priority: 9},
+		{Key: keyEsc + "/q", What: descBack, Priority: 9},
 		{Key: "?", What: nameHelp, Priority: 6},
-		{Key: "q", What: nameQuit, Priority: 5},
 	}
 }
 

@@ -101,8 +101,8 @@ func DefaultKeyMap() KeyMap {
 		key.WithHelp("M", "squash-merge PR"),
 	)
 	km.CopyBranch = key.NewBinding(
-		key.WithKeys("b"),
-		key.WithHelp("b", "copy branch name"),
+		key.WithKeys("y"),
+		key.WithHelp("y", "copy branch name"),
 	)
 	km.CopyURL = key.NewBinding(
 		key.WithKeys("u"),
@@ -179,8 +179,8 @@ func navigationKeyMap() KeyMap {
 			key.WithHelp(";", "find"),
 		),
 		Back: key.NewBinding(
-			key.WithKeys(keyEsc, "backspace"),
-			key.WithHelp(keyEsc, "back"),
+			key.WithKeys(keyEsc, "backspace", "q"),
+			key.WithHelp(keyEsc+"/q", "back"),
 		),
 		Tab: key.NewBinding(
 			key.WithKeys(keyTab),
