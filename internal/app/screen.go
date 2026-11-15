@@ -1,9 +1,11 @@
 package app
 
 import (
+	"fmt"
 	"strings"
 
 	"charm.land/lipgloss/v2"
+	"github.com/charmbracelet/x/ansi"
 	"github.com/kyleking/aragonite/tui/frame"
 	"github.com/kyleking/aragonite/tui/keyhint"
 	"github.com/kyleking/aragonite/tui/overlay"
@@ -46,9 +48,18 @@ func (m Model) bodyBudget() int {
 	return m.bodyHeight() + bodyLead
 }
 
+func tooNarrowMessage(width int) string {
+	return ansi.Wrap(fmt.Sprintf("Terminal too narrow: %d columns. repo-dashboard needs at least %d. "+
+		"Widen the window, or press ctrl+c to quit.", width, minTermWidth), width, "")
+}
+
 func (m Model) renderScreen() string {
 	if m.width == 0 {
 		return ""
+	}
+
+	if m.width < minTermWidth {
+		return tooNarrowMessage(m.width)
 	}
 
 	s := m.currentScreen()

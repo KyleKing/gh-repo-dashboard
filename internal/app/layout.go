@@ -13,10 +13,10 @@ const (
 )
 
 // contentWidth returns the width a view may render into for the given terminal
-// width. It never returns less than minContentWidth, so a terminal narrower
-// than that overflows rather than collapsing to an unusable sliver.
+// width: never more than the terminal offers, and never less than
+// minContentWidth unless the terminal itself is narrower.
 func contentWidth(termWidth int) int {
-	return max(min(termWidth-frameSides*frameGutter, maxContentWidth), minContentWidth)
+	return min(max(min(termWidth-frameSides*frameGutter, maxContentWidth), minContentWidth), termWidth)
 }
 
 // Width of the dense views: the repo table and the focused repo grid. The
@@ -30,7 +30,7 @@ const (
 
 // wideContentWidth is the width the focused grid renders into.
 func wideContentWidth(termWidth int) int {
-	return max(min(termWidth*gridWidthPercent/percentDenominator, gridMaxWidth), minContentWidth)
+	return min(max(min(termWidth*gridWidthPercent/percentDenominator, gridMaxWidth), minContentWidth), termWidth)
 }
 
 // listWidth is the width the repo table renders into: the wider of the two

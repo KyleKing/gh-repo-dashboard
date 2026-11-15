@@ -133,14 +133,29 @@ func TestLayoutRepoCols_CapsNameAndBranchOnWideTerminals(t *testing.T) {
 func TestContentWidth_CapsAndFloors(t *testing.T) {
 	t.Parallel()
 
-	if got := contentWidth(400); got != maxContentWidth {
-		t.Errorf("contentWidth(400) = %d, want %d", got, maxContentWidth)
+	tests := []struct {
+		name  string
+		width int
+		want  int
+	}{
+		{"wide terminals cap", 400, maxContentWidth},
+		{"narrow terminals floor", 62, minContentWidth},
+		{"between floor and cap", 100, 100 - 2*frameGutter},
+		{"below the floor it follows the terminal", 46, 46},
 	}
-	if got := contentWidth(20); got != minContentWidth {
-		t.Errorf("contentWidth(20) = %d, want %d", got, minContentWidth)
-	}
-	if got := contentWidth(100); got != 100-2*frameGutter {
-		t.Errorf("contentWidth(100) = %d, want %d", got, 100-2*frameGutter)
+
+	for _, tt := range tests {
+		t.Run(tt.name, func(t *testing.T) {
+			t.Parallel()
+
+			if got := contentWidth(tt.width); got != tt.want {
+				t.Errorf("contentWidth(%d) = %d, want %d", tt.width, got, tt.want)
+			}
+
+			if got := listWidth(tt.width); got > tt.width {
+				t.Errorf("listWidth(%d) = %d, wider than the terminal", tt.width, got)
+			}
+		})
 	}
 }
 

@@ -2,11 +2,13 @@
 package app
 
 import (
+	"strconv"
 	"strings"
 	"testing"
 	"time"
 
 	"charm.land/lipgloss/v2"
+	"github.com/kyleking/aragonite/display"
 	"github.com/kyleking/aragonite/vcs"
 
 	"github.com/kyleking/gh-repo-dashboard/internal/models"
@@ -92,15 +94,58 @@ func TestCompactLayoutRendersTwoLineRecords(t *testing.T) {
 	}
 }
 
-func TestCompactLayoutFitsEightyColumns(t *testing.T) {
+func TestCompactLayoutHoldsAtNarrowWidths(t *testing.T) {
 	t.Parallel()
 
-	m := compactModel(80, 24)
+	for _, width := range []int{minTermWidth, 63, 80, 99} {
+		t.Run(strconv.Itoa(width), func(t *testing.T) {
+			t.Parallel()
 
-	for i, line := range strings.Split(m.renderScreen(), "\n") {
-		if got := lipgloss.Width(line); got > m.width {
-			t.Errorf("line %d is %d cells wide at 80 columns: %q", i, got, plainText(line))
+			m := compactModel(width, 24)
+			busy := m.summaries["/dev/bravo"]
+			busy.Ahead, busy.Behind, busy.StashCount = 3, 2, 1
+			busy.LastModified = time.Now().Add(-45 * 24 * time.Hour)
+			m.summaries["/dev/bravo"] = busy
+			m.cursor = 1
+
+			for i, line := range strings.Split(m.renderScreen(), "\n") {
+				if got := lipgloss.Width(line); got > width {
+					t.Errorf("line %d is %d cells wide: %q", i, got, plainText(line))
+				}
+			}
+
+			lines := strings.Split(strings.TrimRight(m.renderTable(), "\n"), "\n")
+			for i := 1; i < len(lines); i += compactRowHeight {
+				age := display.RepoRelativeModified(m.summaries[m.filteredPaths[i/compactRowHeight]].RepoSummary)
+				if got := plainText(lines[i]); !strings.HasSuffix(got, age) {
+					t.Errorf("record %d does not end in its age %q: %q", i/compactRowHeight, age, got)
+				}
+			}
+
+			selected := lines[m.cursor*compactRowHeight : (m.cursor+1)*compactRowHeight]
+			if first, second := lipgloss.Width(selected[0]), lipgloss.Width(selected[1]); first != second {
+				t.Errorf("the selected record's lines are %d and %d cells wide", first, second)
+			}
+		})
+	}
+}
+
+func TestTooNarrowGate(t *testing.T) {
+	t.Parallel()
+
+	narrow := compactModel(minTermWidth-1, 24)
+	for i, line := range strings.Split(narrow.renderScreen(), "\n") {
+		if got := lipgloss.Width(line); got > narrow.width {
+			t.Errorf("gate line %d is %d cells wide: %q", i, got, line)
 		}
+	}
+
+	if got := narrow.renderScreen(); !strings.Contains(got, "too narrow") {
+		t.Errorf("below %d columns the screen shows %q, want the resize message", minTermWidth, got)
+	}
+
+	if got := compactModel(minTermWidth, 24).renderScreen(); strings.Contains(got, "too narrow") {
+		t.Errorf("at %d columns the screen is gated: %q", minTermWidth, got)
 	}
 }
 

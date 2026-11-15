@@ -28,9 +28,9 @@ const (
 //
 //nolint:mnd // the numbers are this layout's geometry, not constants used elsewhere
 var compactColSpecs = []table.Column{
-	{Key: colCompactName, Title: colCompactName, Min: 20, Weight: 3},
+	{Key: colCompactName, Title: colCompactName, Min: 16, Weight: 3},
 	{Key: colCompactBranch, Title: colCompactBranch, Min: 12, Weight: 2},
-	{Key: colCompactPR, Title: colCompactPR, Min: 12},
+	{Key: colCompactPR, Title: colCompactPR, Min: 10},
 }
 
 // renderCompactRow renders one repo as two lines: identity, then its NEEDS tokens.
@@ -46,15 +46,17 @@ func (m Model) renderCompactRow(s models.RepoSummary, n needs, selected bool, la
 	return identity + "\n" + m.compactNeedsLine(s, n, selected)
 }
 
-// compactNeedsLine is the record's second line. The selected row's tint runs
-// across both lines, so it is padded to the table's width.
+// compactNeedsLine is the record's second line: the NEEDS tokens at the left
+// and the age against the right edge, whether or not there are tokens. The
+// selected row's tint runs across both lines at the table's width.
 func (m Model) compactNeedsLine(s models.RepoSummary, n needs, selected bool) string {
 	base := rowStyleFor(selected)
-	width := listWidth(m.viewWidth()) - len(compactIndent)
+	tableWidth := listWidth(m.viewWidth())
+	width := tableWidth - len(compactIndent)
 	age := ""
 
 	if !s.LastModified.IsZero() {
-		age = display.RepoRelativeModified(s.RepoSummary)
+		age = table.Truncate(display.RepoRelativeModified(s.RepoSummary), width)
 	}
 
 	muted := withSelection(styles.Skin.Muted, selected)
@@ -65,21 +67,18 @@ func (m Model) compactNeedsLine(s models.RepoSummary, n needs, selected bool) st
 		fill = base
 	}
 
-	switch {
-	case m.summaryPending(s.Path):
+	if m.summaryPending(s.Path) {
 		line += muted.Render(pendingGlyph)
-	case len(n.tokens()) == 0 && !n.ciPending:
-		line += muted.Render(table.Truncate(age, width))
-	default:
-		room := width - lipgloss.Width(age) - len(needsGap)
-		line += m.renderNeeds(n, max(room, 0), fill, selected) + fill.Render(needsGap) + muted.Render(age)
+	} else {
+		room := max(width-lipgloss.Width(age)-len(needsGap), 0)
+		line += m.renderNeeds(n, room, fill, selected) + fill.Render(needsGap) + muted.Render(age)
 	}
 
 	if !selected {
 		return line
 	}
 
-	return line + base.Render(strings.Repeat(" ", max(listWidth(m.viewWidth())+gutterWidth-lipgloss.Width(line), 0)))
+	return line + base.Render(strings.Repeat(" ", max(tableWidth-lipgloss.Width(line), 0)))
 }
 
 func plural(count int, one, many string) string {

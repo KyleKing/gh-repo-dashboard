@@ -15,3 +15,8 @@ const (
 func compactLayout(width int) bool {
 	return width < standardMinWidth
 }
+
+// minTermWidth is the narrowest terminal any screen is laid out for: the
+// compact table's minimum columns, the mark gutter, and the screen's two edge
+// margins. Narrower than this the app shows a resize message instead.
+const minTermWidth = 50
