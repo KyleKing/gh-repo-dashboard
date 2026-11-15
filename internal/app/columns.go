@@ -5,6 +5,7 @@ import (
 	"strings"
 
 	"charm.land/lipgloss/v2"
+	"github.com/kyleking/aragonite/tui/frame"
 	"github.com/kyleking/aragonite/tui/table"
 
 	"github.com/kyleking/gh-repo-dashboard/internal/ui/styles"
@@ -91,6 +92,17 @@ func renderCells(
 	}
 
 	return cells
+}
+
+// hiddenColumnFacts names the columns a narrow terminal dropped, which the
+// table's own "…+N" marker only counts.
+func (m Model) hiddenColumnFacts(specs []table.Column) []frame.Fact {
+	dropped := fitDetailCols(specs, listWidth(m.viewWidth())).Dropped
+	if len(dropped) == 0 {
+		return nil
+	}
+
+	return []frame.Fact{{Text: "hidden: " + strings.Join(dropped, ", ")}}
 }
 
 func detailHeader(layout table.Layout) string {

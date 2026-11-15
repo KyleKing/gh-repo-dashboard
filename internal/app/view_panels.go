@@ -1034,8 +1034,9 @@ const (
 
 // panelHints names the keys the focused panel supports, so what is on offer
 // always matches what is selected and where the keyboard currently is. The
-// panel jump keys are absent because each panel's border already carries its
-// own. Actions are dimmed rather than dropped where the panel has none.
+// panel jump keys are one hint that sheds first, and each panel's border
+// carries its own too. Actions are dimmed rather than dropped where the panel
+// has none.
 func (m Model) panelHints(_ []panelContent) []keyhint.Hint {
 	navDesc, backDesc := descNav, descBack
 	if m.detailFocused {
@@ -1049,9 +1050,9 @@ func (m Model) panelHints(_ []panelContent) []keyhint.Hint {
 	}
 
 	if !m.detailFocused {
-		hints = append(hints, keyhint.Hint{
-			Key: keyEnter, What: nameDetail, Priority: panelHintPriority - navHintStep*2,
-		})
+		hints = append(hints,
+			keyhint.Hint{Key: keyEnter, What: nameDetail, Priority: panelHintPriority - navHintStep*2},
+			keyhint.Hint{Key: panelJumpKeys(), What: "jump", Priority: panelHintPriority - navHintStep*5})
 	}
 
 	hasActions := len(panelActionsFor(m.focusedPanel)) > 0

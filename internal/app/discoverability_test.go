@@ -140,7 +140,7 @@ func TestHelpCoversTheCommandLayer(t *testing.T) {
 
 	help := legendText(New(nil, 1).openHelp())
 
-	for _, want := range []string{"commands", "@:", ":history", operatorLeader + "  an operator"} {
+	for _, want := range []string{"commands", "@:", ":history", operatorLeader + "  a batch task"} {
 		if !strings.Contains(help, want) {
 			t.Errorf("help legend is missing %q:\n%s", want, help)
 		}

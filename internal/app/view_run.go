@@ -45,6 +45,8 @@ func (m Model) runScreen() screen {
 		facts = append(facts, frame.Fact{Text: "canceling", Tone: frame.Warning})
 	}
 
+	facts = append(facts, m.hiddenColumnFacts(runColSpecs)...)
+
 	return screen{title: run.label, facts: facts, body: m.renderRun(), hints: runHints(run.running)}
 }
 

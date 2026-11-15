@@ -15,7 +15,7 @@ const (
 	descClose  = "close"
 	descScroll = "scroll"
 	keysEnds   = "gg/G"
-	descEnds   = "the ends"
+	descEnds   = "jump to the first or last row"
 	nameRun    = "run"
 
 	pendingHintPriority = 100

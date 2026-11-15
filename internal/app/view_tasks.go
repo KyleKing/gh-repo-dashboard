@@ -83,6 +83,8 @@ func (m Model) tasksScreen() screen {
 		facts = append(facts, frame.Fact{Text: strconv.Itoa(due) + " due", Tone: frame.Accent})
 	}
 
+	facts = append(facts, m.hiddenColumnFacts(taskColSpecs)...)
+
 	return screen{title: appTitle, facts: facts, body: m.renderTasks(), hints: tasksHints()}
 }
 
@@ -183,6 +185,7 @@ func (m Model) previewScreen() screen {
 	if m.preview.task.Confirm {
 		facts = append(facts, frame.Fact{Text: "asks first", Tone: frame.Warning})
 	}
+	facts = append(facts, m.hiddenColumnFacts(previewColSpecs)...)
 
 	return screen{
 		title: m.preview.task.Name,
@@ -305,7 +308,7 @@ func logHints() []keyhint.Hint {
 	return []keyhint.Hint{
 		{Key: keyNavPair, What: descScroll, Priority: 4},
 		{Key: keysEnds, What: "ends", Priority: 2},
-		{Key: keyEsc, What: descBack, Priority: 9},
+		{Key: keyEsc + "/q", What: descBack, Priority: 9},
 		{Key: "?", What: nameHelp, Priority: 5},
 	}
 }

@@ -51,7 +51,7 @@ func (m Model) branchDetailScreen() screen {
 //nolint:mnd // the numbers are this footer's collapse order, not constants used elsewhere
 func (m Model) branchDetailHints() []keyhint.Hint {
 	hints := []keyhint.Hint{
-		{Key: "b", What: "copy branch name", Priority: 3},
+		{Key: "y", What: "copy branch name", Priority: 3},
 		{Key: "c", What: "switch", Priority: 6},
 		{Key: "p", What: "push", Priority: 5},
 	}
@@ -65,7 +65,7 @@ func (m Model) branchDetailHints() []keyhint.Hint {
 	}
 
 	return append(hints,
-		keyhint.Hint{Key: keyEsc, What: descBack, Priority: 9},
+		keyhint.Hint{Key: keyEsc + "/q", What: descBack, Priority: 9},
 		keyhint.Hint{Key: "?", What: nameHelp, Priority: 7})
 }
 

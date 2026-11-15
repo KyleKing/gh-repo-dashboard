@@ -43,6 +43,8 @@ func (m Model) prMapScreen() screen {
 		facts = append(facts, frame.Fact{Text: "loading " + strconv.Itoa(pending), Tone: frame.Accent})
 	}
 
+	facts = append(facts, m.hiddenColumnFacts(prMapColSpecs)...)
+
 	return screen{
 		title: "Open PRs across " + strconv.Itoa(len(m.filteredPaths)) + " repos",
 		facts: facts,
@@ -113,6 +115,6 @@ func prMapHints() []keyhint.Hint {
 		{Key: keyNavPair, What: descNav, Priority: 2},
 		{Key: keyEnter, What: "open repo", Priority: 8},
 		{Key: "o", What: "open", Priority: 3},
-		{Key: keyEsc, What: descBack, Priority: 9},
+		{Key: keyEsc + "/q", What: descBack, Priority: 9},
 	}
 }
