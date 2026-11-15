@@ -50,8 +50,7 @@ func checkGHAuthCmd() tea.Cmd {
 	return func() tea.Msg {
 		if _, err := exec.LookPath("gh"); err != nil {
 			return GHAuthCheckedMsg{
-				Message: "gh not found on PATH; PR and workflow columns will be blank." +
-					" Install https://cli.github.com and run 'gh auth login'.",
+				Message: "Install gh (cli.github.com), then run 'gh auth login' to fill the PR and CI columns",
 			}
 		}
 
@@ -60,7 +59,7 @@ func checkGHAuthCmd() tea.Cmd {
 
 		if err := exec.CommandContext(ctx, "gh", "auth", "status").Run(); err != nil && ctx.Err() == nil {
 			return GHAuthCheckedMsg{
-				Message: "gh is not authenticated; PR and workflow columns will be blank. Run 'gh auth login'.",
+				Message: "Run 'gh auth login' to fill the PR and CI columns",
 			}
 		}
 

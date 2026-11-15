@@ -13,7 +13,7 @@ func TestCheckGHAuthCmd_ReportsMissingGH(t *testing.T) {
 	if !ok {
 		t.Fatalf("checkGHAuthCmd returned %T, want GHAuthCheckedMsg", msg)
 	}
-	if !strings.Contains(msg.Message, "gh not found") {
-		t.Errorf("message = %q, want it to name gh missing from PATH", msg.Message)
+	if !strings.Contains(msg.Message, "Install gh") {
+		t.Errorf("message = %q, want it to lead with installing gh", msg.Message)
 	}
 }
