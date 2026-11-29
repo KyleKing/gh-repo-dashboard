@@ -227,8 +227,15 @@ func listHelpTree() []keyhint.Hint {
 		{What: ":filter takes a boolean expression, like dirty and (ahead or behind)"},
 		{What: "doing", Head: true},
 		{Key: "v", What: "read the repo under the cursor in full"},
-		{Key: actionLeader, What: "verbs for the marked rows, or for the fleet when none are marked", Kids: actionHints(listActions(false))},
-		{Key: operatorLeader, What: "a batch task (F fetch, P prune, C cleanup, R refresh PRs), then which repos to run it on", Kids: operatorHints()},
+		{
+			Key: actionLeader, What: "verbs for the marked rows, or for the fleet when none are marked",
+			Kids: actionHints(listActions(false)),
+		},
+		{
+			Key:  operatorLeader,
+			What: "a batch task (F fetch, P prune, C cleanup, R refresh PRs), then which repos to run it on",
+			Kids: operatorHints(),
+		},
 		{Key: shellKey, What: "a shell in the repo under the cursor, back here on exit"},
 		{Key: tabKeyTasks + "/" + keyTab, What: "the Tasks tab, on the task due for this repo"},
 		{Key: "r", What: legendRefresh},
