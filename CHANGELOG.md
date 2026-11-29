@@ -1,3 +1,20 @@
+## v2.0.0 (2026-11-29)
+
+### Feat
+
+- **keys**: jump to a section with its number
+- **keys**: toggle the detail with K, peers on g p, sort moves on < and >, repeat on .
+- **keys**: open the verb menu with comma, make ! the shell, and yank with Y
+- **keys**: check rows with space and open the find with ;
+
+### Fix
+
+- **keys**: leave the built-in shell out of the verb menu, since it has its own key
+
+### Refactor
+
+- **keys**: derive the key bindings from one table in aragonite's shape
+
 ## v1.24.0 (2026-11-29)
 
 ### Feat
