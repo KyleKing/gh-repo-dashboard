@@ -28,6 +28,9 @@ const (
 	actionFind         = "find"
 	actionFilterPanel  = "filter-panel"
 	actionSortPanel    = "sort-panel"
+	actionVerbMenu     = "menu"
+	actionTasksTab     = "tasks-tab"
+	actionReposTab     = "repos-tab"
 	actionSortEarlier  = "sort-earlier"
 	actionSortLater    = "sort-later"
 	actionPeers        = "peers"
@@ -77,7 +80,10 @@ func toolBindings() []keys.Binding {
 		b(actionSwitchBranch, "switch branch", "c"),
 		b(keys.ActionPublish, "publish: p push (--follow-tags), n new PR, m squash-merge", publishKey),
 		b(keys.ActionYank, "yank the branch name, path, or number", yankKey),
-		b(keys.ActionShell, "shell in the repo", "!"),
+		b(keys.ActionShell, "shell in the repo", shellKey),
+		b(actionVerbMenu, "verbs for what is checked or selected", actionLeader),
+		b(actionTasksTab, "the Tasks tab", tabKeyTasks),
+		b(actionReposTab, "the Repos tab", tabKeyRepos),
 		b(actionOpenURL, "open URL", "o"),
 		b(keys.ActionRepeat, "repeat the last :command", "."),
 	}
