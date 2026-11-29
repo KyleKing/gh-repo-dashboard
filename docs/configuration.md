@@ -130,7 +130,7 @@ interactive = true
 
 `run` may use `{path}`, `{repo}` (`owner/name` when the repo has a remote), `{pr}`, and
 `{branch}`, each filled in shell-quoted. The command runs under `sh -c` in the row's
-directory with `REPO_NAME` and `REPO_PATH` set. A hand-off appears in the `,` verbs menu
+directory with `REPO_NAME` and `REPO_PATH` set. A hand-off appears in the `,` verbs menu (the built-in `shell` does not, since it has `!`)
 (repo list, focused view sections, and a find result set of exactly one) only where every
 placeholder it names has a value, so `review` shows on a PR and not on a repo with none.
 Its menu key is the first letter of its name that the menu has not already used, then a digit.
