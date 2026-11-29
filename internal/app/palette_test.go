@@ -315,7 +315,7 @@ func TestPaletteFocusMovesBetweenTheQueryAndTheResults(t *testing.T) {
 		{"space checks from the results", []tea.KeyPressMsg{down, keyPress(' '), keyPress(' ')}, "", true, false, 2},
 		{"tab returns to the query", []tea.KeyPressMsg{down, tab, keyPress('b')}, "b", false, false, 0},
 		{"slash returns to the query", []tea.KeyPressMsg{down, keyPress('/'), keyPress('a')}, "a", false, false, 0},
-		{"i returns to the query", []tea.KeyPressMsg{down, keyPress('i'), keyPress('b')}, "b", false, false, 0},
+		{"i is a moved key and leaves focus", []tea.KeyPressMsg{down, keyPress('i')}, "", true, false, 0},
 	}
 	for _, tt := range tests {
 		t.Run(tt.name, func(t *testing.T) {

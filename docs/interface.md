@@ -78,8 +78,8 @@ Behind one vertical rule the detail pane shows what the rows do not: a branch's 
 commits, a PR's failing checks and description, a workflow's failing jobs, a note's text.
 The split never moves, and focus shows only as the accent on a section rule and the
 cursor. Below 100 columns the detail pane stacks under the sections with at least six
-rows guaranteed. Each rule carries its jump key at the right end (`p`, `c`, `b`, `e`,
-`t`, `n`), and `s` selects the repo itself, where the detail pane lists its identity
+rows guaranteed. Each rule carries its jump key at the right end (`1` to `6`, in the order
+the sections stack), and `0` selects the repo itself, where the detail pane lists its identity
 facts and `,` offers the repo-wide actions. `tab` and `l` move to the next section, `h`
 to the previous, and `j`/`k` walk the column as one list, crossing from the last row of
 one section into the first of the next.

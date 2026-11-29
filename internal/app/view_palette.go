@@ -313,7 +313,10 @@ func (m Model) handlePaletteResultsKey(msg tea.KeyMsg, results []findResult) (te
 	case "?":
 		return m.openHelp(), nil
 
-	case "/", "i", keyTab:
+	case "i":
+		return m, statusCmd("i moved to / (query)")
+
+	case "/", keyTab:
 		m.paletteResults = false
 
 		return m, m.paletteInput.Focus()

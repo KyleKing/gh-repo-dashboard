@@ -1,7 +1,7 @@
 package app
 
 import (
-	"strings"
+	"strconv"
 
 	"github.com/kyleking/aragonite/tui/preview"
 	"github.com/kyleking/aragonite/tui/table"
@@ -30,13 +30,13 @@ const (
 // grid position, so hiding an empty panel never moves another panel's key out
 // from under the fingers.
 var panelKeys = map[panelID]string{
-	panelBranches: "b",
-	panelCI:       "c",
-	panelNotes:    "n",
-	panelPeers:    "e",
-	panelPRs:      "p",
-	panelStashes:  "t",
-	panelStatus:   "s",
+	panelBranches: "3",
+	panelCI:       "2",
+	panelNotes:    "6",
+	panelPeers:    "4",
+	panelPRs:      "1",
+	panelStashes:  "5",
+	panelStatus:   "0",
 }
 
 // panelOrder is the order sections stack in, which the legend and the jump-key
@@ -55,14 +55,9 @@ var panelTitles = map[panelID]string{
 	panelNotes:    tabNameNotes,
 }
 
-// panelJumpKeys lists every panel's jump key in grid order.
+// panelJumpKeys is the range of jump keys, which run from the repo's own Status to the last panel.
 func panelJumpKeys() string {
-	keys := make([]string, 0, len(panelOrder))
-	for _, id := range panelOrder {
-		keys = append(keys, panelKeys[id])
-	}
-
-	return strings.Join(keys, "/")
+	return "0-" + strconv.Itoa(len(panelOrder)-1)
 }
 
 // panelContent is one panel resolved against the current repo: the section the

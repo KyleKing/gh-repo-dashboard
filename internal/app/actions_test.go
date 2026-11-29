@@ -241,9 +241,9 @@ func TestPanelVerbKeysDoNotCollideWithPanelJumps(t *testing.T) {
 
 	// A jump key firing a verb would be the collision that matters, so confirm
 	// the grid still treats one as a jump while the menu is closed.
-	next, _ := m.handleDetailKey(keyPress('t'))
+	next, _ := m.handleDetailKey(keyPress('5'))
 	if jumped := mustModel(t, next); jumped.focusedPanel != panelStashes {
-		t.Errorf("t with the menu closed focused %v, want the stashes panel", jumped.focusedPanel)
+		t.Errorf("5 with the menu closed focused %v, want the stashes panel", jumped.focusedPanel)
 	}
 }
 

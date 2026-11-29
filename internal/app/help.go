@@ -260,7 +260,7 @@ func detailHelpTree() []keyhint.Hint {
 		{Key: keyNavPair, What: "a row, crossing from one panel into the next"},
 		{Key: keyTab + "/l", What: "the next panel"},
 		{Key: "h", What: "the previous panel"},
-		{Key: panelJumpKeys(), What: "jump to a panel, as bracketed in its title"},
+		{Key: panelJumpKeys(), What: "jump to a panel by the number in its title rule, 0 for Status"},
 		{Key: keyEnter, What: "into the detail pane, where j/k scroll and esc returns"},
 		{Key: "O", What: "the selected branch full screen, or the checkout's repo"},
 		{Key: ";", What: "find within this repo: #12, b/s/n/r then a space, * fleet-wide"},

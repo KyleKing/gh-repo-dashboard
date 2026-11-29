@@ -147,7 +147,7 @@ the [git vs jj mapping](#git-vs-jj-concept-mapping) above for those.
 | Repos tab | The default view: one row per scanned repo. Pressing `K` on a row opens the expand region, an inline detail block for that one repo (its branches and pull requests) without leaving the list. Pressing enter opens the single-repo view. |
 | PR map (`:prs`) | Every open pull request across the scanned repos, joined against each repo's local branches so a PR with no local checkout and a local branch with no PR are both visible in one table (`prmap.go`). |
 | Single-repo view | Opened by selecting a repo from the Repos tab: a header naming the repo, and a grid of panels beside a detail pane. |
-| Panel | One of the five boxes in the single-repo view's left column: Status (`s`), Branches (`b`), Peers (`e`), Stashes (`t`), Notes (`n`). Each panel's own key both jumps to it and, in the collapsed grid, shows its row count. A jj repo has no Stashes panel. |
+| Panel | One of the five boxes in the single-repo view's left column: Status (`0`), Branches (`3`), Peers (`4`), Stashes (`5`), Notes (`6`). Each panel's own key both jumps to it and, in the collapsed grid, shows its row count. A jj repo has no Stashes panel. |
 | Detail pane / full preview | The pane to the right of the panel column. It always shows the focused panel's selected row in full; for Status, that full preview is the repo's identity facts (vcs, protocol, detached/dirty state, PR, checkouts, config drift) that don't fit the panel's own two-line collapsed view. |
 
 ### Repos list columns
