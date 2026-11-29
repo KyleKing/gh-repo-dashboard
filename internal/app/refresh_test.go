@@ -53,9 +53,9 @@ func TestRefreshFromRepoDetail(t *testing.T) {
 		{Name: featureBranchName},
 	}
 
-	msg := tea.KeyPressMsg{Code: 'r', Mod: tea.ModCtrl}
+	msg := tea.KeyPressMsg{Code: 'l', Mod: tea.ModCtrl}
 	if !key.Matches(msg, m.keys.Refresh) {
-		t.Error("ctrl+r should match refresh key")
+		t.Error("ctrl+l should match refresh key")
 	}
 
 	updatedModel, cmd := m.Update(msg)
@@ -112,9 +112,9 @@ func TestRefreshKeybindings(t *testing.T) {
 		t.Error("'r' key should match Refresh binding")
 	}
 
-	ctrlR := tea.KeyPressMsg{Code: 'r', Mod: tea.ModCtrl}
-	if !key.Matches(ctrlR, m.keys.Refresh) {
-		t.Error("ctrl+r should match Refresh binding")
+	ctrlL := tea.KeyPressMsg{Code: 'l', Mod: tea.ModCtrl}
+	if !key.Matches(ctrlL, m.keys.Refresh) {
+		t.Error("ctrl+l should match Refresh binding")
 	}
 }
 

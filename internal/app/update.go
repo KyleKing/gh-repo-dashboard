@@ -295,7 +295,7 @@ func (m Model) routeKeyMsg(msg tea.KeyMsg) (tea.Model, tea.Cmd) {
 // movedNotice answers a key whose job moved, unless a menu or an operator is
 // waiting for that key as its next press.
 func (m Model) movedNotice(msg tea.KeyMsg) (string, bool) {
-	if m.panelActions || m.pendingOperator != "" || m.publishPending || m.pendingTop || m.pendingRepeat {
+	if m.panelActions || m.pendingOperator != "" || m.publishPending || m.pendingTop {
 		return "", false
 	}
 
@@ -622,9 +622,6 @@ func (m Model) handleKey(msg tea.KeyMsg) (tea.Model, tea.Cmd) {
 	case key.Matches(msg, m.keys.Detail):
 		return m.toggleDetail()
 
-	case key.Matches(msg, m.keys.Peers):
-		return m.openCheckouts()
-
 	case msg.String() == shellKey:
 		return m.handleShellKey()
 
@@ -658,9 +655,9 @@ func (m Model) handleGrammarKey(msg tea.KeyMsg) (tea.Model, tea.Cmd, bool) {
 	}
 
 	if key.Matches(msg, m.keys.Repeat) {
-		m.pendingRepeat = true
+		next, cmd := m.repeatLastCommand()
 
-		return m, nil, true
+		return next, cmd, true
 	}
 
 	if newM, handled := m.handleMarkKey(msg); handled {
@@ -783,24 +780,20 @@ func (m Model) openPRMap() (Model, tea.Cmd) {
 }
 
 // handleChordKey resolves the keys that either complete a pending two-key
-// chord or start one: "@:" to repeat a command, "gg" to jump to the top, and
+// chord or start one: "gg" to jump to the top, "gp" for parallel checkouts, and
 // ":" to open the command bar.
 func (m Model) handleChordKey(msg tea.KeyMsg) (tea.Model, tea.Cmd, bool) {
 	switch {
-	case m.pendingRepeat:
-		m.pendingRepeat = false
-		if key.Matches(msg, m.keys.Command) {
-			model, cmd := m.repeatLastCommand()
-
-			return model, cmd, true
-		}
-
-		return m, nil, true
-
 	case m.pendingTop:
 		m.pendingTop = false
-		if key.Matches(msg, m.keys.TopPrefix) {
+
+		switch {
+		case key.Matches(msg, m.keys.TopPrefix):
 			return m.moveToTop(), nil, true
+		case msg.String() == peersKey && m.viewMode == ViewModeRepoList:
+			next, cmd := m.openCheckouts()
+
+			return next, cmd, true
 		}
 
 		return m, nil, true
@@ -1865,10 +1858,10 @@ func (m Model) handleSortKey(msg tea.KeyMsg) (tea.Model, tea.Cmd) {
 
 		return m, nil
 
-	case msg.String() == "[":
+	case msg.String() == "<":
 		m.MoveSortUp()
 
-	case msg.String() == "]":
+	case msg.String() == ">":
 		m.MoveSortDown()
 
 	case msg.String() == "*":

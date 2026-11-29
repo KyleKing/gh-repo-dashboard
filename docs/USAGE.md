@@ -65,7 +65,7 @@ pressing `:`; bare keys act on the repo list.
 | `:filter dirty` | shows dirty, dirty-pr |
 | `:history` | status: History: filter dirty |
 | `:filter all` | shows behind, clean, dirty, dirty-pr |
-| press `@` `:` | shows behind, clean, dirty, dirty-pr |
+| press `.` | shows behind, clean, dirty, dirty-pr |
 
 ## Navigate the repo list with vim keys
 

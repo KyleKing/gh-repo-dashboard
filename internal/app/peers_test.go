@@ -8,7 +8,6 @@ import (
 	"testing"
 	"time"
 
-	tea "charm.land/bubbletea/v2"
 	"github.com/kyleking/aragonite/forge"
 	"github.com/kyleking/aragonite/tui/table"
 	"github.com/kyleking/aragonite/vcs"
@@ -230,20 +229,16 @@ func TestEnterJumpsToACheckoutAndEscReturns(t *testing.T) {
 	}
 }
 
-func TestBracketOpensTheCheckoutsTab(t *testing.T) {
+func TestGPOpensTheCheckoutsTab(t *testing.T) {
 	t.Parallel()
 
 	m := peerFleet(140, 35)
 	m.cursor = 0
 
-	next, _ := m.handleKey(tea.KeyPressMsg{Code: ']', Text: "]"})
-	opened, ok := next.(Model)
-	if !ok {
-		t.Fatalf("] returned %T, want Model", next)
-	}
+	opened, _ := pressKeys(t, m, "gp")
 
 	if opened.viewMode != ViewModeRepoDetail || opened.focusedPanel != panelPeers {
-		t.Errorf("] landed in %v on tab %v, want the focused view's checkouts tab",
+		t.Errorf("g p landed in %v on tab %v, want the focused view's checkouts tab",
 			opened.viewMode, opened.focusedPanel)
 	}
 }

@@ -39,7 +39,7 @@ checked rows), so the scope is always explicit before anything runs.
 | `sr` | Marked repos (`space` checks one, `V` opens a range, `:select` fills the same set) |
 
 `, f d r` fetches every dirty repo, and repeating the verb (`, f f`) runs it over the
-filtered set. `@:` repeats the last `:command`.
+filtered set. `.` repeats the last `:command`.
 
 Command mode takes a predicate instead: `:fetch dirty and has_pr`,
 `:prune behind`, or `:cleanup`. With no argument the command runs over whatever

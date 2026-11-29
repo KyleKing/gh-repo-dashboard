@@ -445,7 +445,7 @@ func TestRepeatLastCommandKey(t *testing.T) {
 	m, _ = m.ExecuteCommand("filter dirty")
 
 	m, _ = m.ExecuteCommand("filter all")
-	m2, _ := pressKeys(t, m, "@:")
+	m2, _ := pressKeys(t, m, ".")
 	if len(m2.filteredPaths) != 4 {
 		t.Errorf("repeat of 'filter all' should show 4 repos, got %d", len(m2.filteredPaths))
 	}
@@ -457,28 +457,14 @@ func TestRepeatLastCommandKey(t *testing.T) {
 func TestRepeatWithEmptyHistory(t *testing.T) {
 	t.Parallel()
 	m := operatorModel()
-	m2, cmd := pressKeys(t, m, "@:")
+	m2, cmd := pressKeys(t, m, ".")
 	if m2.commandMode {
-		t.Error("@: with empty history must not open command mode")
+		t.Error(". with empty history must not open command mode")
 	}
 	if cmd == nil {
 		t.Fatal("expected status cmd")
 	}
 	if status, ok := cmd().(StatusMsg); !ok || status.Message != "No command to repeat" {
 		t.Errorf("status = %v", cmd())
-	}
-}
-
-func TestRepeatPendingCanceledByOtherKey(t *testing.T) {
-	t.Parallel()
-	m := operatorModel()
-	m, _ = m.ExecuteCommand("filter dirty")
-	m2, _ := pressKeys(t, m, "@x")
-	if m2.pendingRepeat {
-		t.Error("non-: key must cancel pending repeat")
-	}
-	m3, _ := pressKeys(t, m2, ":")
-	if !m3.commandMode {
-		t.Error(": after canceled repeat should open command mode")
 	}
 }

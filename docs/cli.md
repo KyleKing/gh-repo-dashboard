@@ -160,6 +160,6 @@ completion on names and arguments: `cleanup`, `fetch`, `filter`, `help`,
 resolves, so `:fil` reaches `:filter`.
 
 `:history` lists the recognized commands you have run, capped at 50, shared
-across the command bar, the `@:` repeat key, and script runs.
+across the command bar, the `.` repeat key, and script runs.
 
 The test fixtures generate worked examples in [USAGE.md](./USAGE.md).

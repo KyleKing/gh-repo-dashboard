@@ -47,7 +47,7 @@ Pass the directories that hold your repositories:
 gh repo-dashboard -depth 2 ~/Developer
 ```
 
-Move with `j` and `k`, press `v` to show the repo under the cursor without
+Move with `j` and `k`, press `K` to show the repo under the cursor without
 leaving the list (from 140 columns it is always there), `space` to check it, `enter` to
 open it, `T` for the Tasks tab, and `?` for the keymap. It scans the directory you
 launch it from. `scan_paths` in the [config file](./docs/configuration.md) names

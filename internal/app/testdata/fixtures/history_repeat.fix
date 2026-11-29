@@ -6,5 +6,5 @@ when :history
 then status = History: filter dirty
 when :filter all
 then filtered = behind clean dirty dirty-pr
-when keys @ :
+when keys .
 then filtered = behind clean dirty dirty-pr

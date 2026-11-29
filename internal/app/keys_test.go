@@ -431,17 +431,17 @@ func TestSortModalPriorityMoves(t *testing.T) {
 			m.activeSorts[nameIdx].Priority, m.activeSorts[modIdx].Priority)
 	}
 	m.sortCursor = modIdx
-	updatedModel, _ := m.Update(keyPress('['))
+	updatedModel, _ := m.Update(keyPress('<'))
 	m = mustModel(t, updatedModel)
 
 	if m.activeSorts[modIdx].Priority != 0 {
-		t.Errorf("'[' should move Modified to priority 0, got %d", m.activeSorts[modIdx].Priority)
+		t.Errorf("'<' should move Modified to priority 0, got %d", m.activeSorts[modIdx].Priority)
 	}
 	if m.activeSorts[nameIdx].Priority != 1 {
-		t.Errorf("'[' should demote Attention to priority 1, got %d", m.activeSorts[nameIdx].Priority)
+		t.Errorf("'<' should demote Attention to priority 1, got %d", m.activeSorts[nameIdx].Priority)
 	}
 
-	updatedModel, _ = m.Update(keyPress(']'))
+	updatedModel, _ = m.Update(keyPress('>'))
 	m = mustModel(t, updatedModel)
 
 	if m.activeSorts[modIdx].Priority != 1 {

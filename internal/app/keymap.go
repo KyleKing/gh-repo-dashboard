@@ -8,14 +8,17 @@ import (
 	"github.com/kyleking/aragonite/tui/keys"
 )
 
+// peersKey follows the g prefix to open a repo's parallel checkouts.
+const peersKey = "p"
+
 // Key name strings shared across key bindings, key handling, footers, and fixture tests.
 const (
-	keyEnter       = "enter"
-	keyEsc         = "esc"
-	keyTab         = "tab"
-	keyBracketPair = "[/]"
-	keyCtrlC       = "ctrl+c"
-	keyDown        = "down"
+	keyEnter        = "enter"
+	keyEsc          = "esc"
+	keyTab          = "tab"
+	keySortMovePair = "</>"
+	keyCtrlC        = "ctrl+c"
+	keyDown         = "down"
 )
 
 // Actions the app adds to aragonite's shared vocabulary. Shared ones keep
@@ -25,7 +28,8 @@ const (
 	actionFind         = "find"
 	actionFilterPanel  = "filter-panel"
 	actionSortPanel    = "sort-panel"
-	actionDetail       = "detail"
+	actionSortEarlier  = "sort-earlier"
+	actionSortLater    = "sort-later"
 	actionPeers        = "peers"
 	actionOpenDetail   = "open-detail"
 	actionOpenURL      = "open-url"
@@ -33,7 +37,6 @@ const (
 	actionCheckoutPR   = "checkout-pr"
 	actionLeft         = "left"
 	actionRight        = "right"
-	actionRepeatCmd    = "repeat"
 )
 
 // toolBindings is every key the app dispatches on, as aragonite's binding
@@ -61,12 +64,14 @@ func toolBindings() []keys.Binding {
 		b(keys.ActionPalette, "command", ":"),
 		keys.Tick(keys.TickCheck),
 		b(keys.ActionVisual, "range of rows", "V"),
-		b(keys.ActionReload, nameRefresh, "r", "ctrl+r"),
+		b(keys.ActionReload, nameRefresh, "r", "ctrl+l"),
 		b(actionFilterPanel, nameFilter, "f"),
 		b(actionSortPanel, nameSort, "s"),
 		b(keys.ActionSearch, "search", "/"),
-		b(actionDetail, "show or hide the detail of the repo under the cursor", "v"),
-		b(actionPeers, "parallel checkouts", "]"),
+		b(keys.ActionInspect, "show or hide the detail of the repo under the cursor", "K"),
+		b(actionPeers, "parallel checkouts", "g p"),
+		b(actionSortLater, "move the last sort later", ">"),
+		b(actionSortEarlier, "move the last sort earlier", "<"),
 		b(actionOpenDetail, "open the selected item full screen", "O"),
 		b(actionCheckoutPR, "check the PR branch out here", "C"),
 		b(actionSwitchBranch, "switch branch", "c"),
@@ -74,7 +79,7 @@ func toolBindings() []keys.Binding {
 		b(keys.ActionYank, "yank the branch name, path, or number", yankKey),
 		b(keys.ActionShell, "shell in the repo", "!"),
 		b(actionOpenURL, "open URL", "o"),
-		b(actionRepeatCmd, "repeat :command", "@"),
+		b(keys.ActionRepeat, "repeat the last :command", "."),
 	}
 }
 
@@ -162,7 +167,7 @@ func DefaultKeyMap() KeyMap {
 		Filter:       bind(actionFilterPanel),
 		Sort:         bind(actionSortPanel),
 		Search:       bind(keys.ActionSearch),
-		Detail:       bind(actionDetail),
+		Detail:       bind(keys.ActionInspect),
 		Peers:        bind(actionPeers),
 		OpenDetail:   bind(actionOpenDetail),
 		CheckoutPR:   bind(actionCheckoutPR),
@@ -170,7 +175,7 @@ func DefaultKeyMap() KeyMap {
 		Publish:      bind(keys.ActionPublish),
 		Yank:         bind(keys.ActionYank),
 		OpenURL:      bind(actionOpenURL),
-		Repeat:       bind(actionRepeatCmd),
+		Repeat:       bind(keys.ActionRepeat),
 	}
 }
 
@@ -209,6 +214,14 @@ func movedKeys() []movedKey {
 	return []movedKey{
 		{ctxRepoList, "m", "space", "check"},
 		{ctxRepoList, "x", "space", "check"},
+		{ctxRepoList, "v", "K", "detail"},
+		{ctxRepoList, "]", "g p", "parallel checkouts"},
+		{ctxRepoList, "@", ".", "repeat"},
+		{ctxRepoList, "ctrl+r", "ctrl+l", "reload"},
+		{ctxRepoDetail, "ctrl+r", "ctrl+l", "reload"},
+		{ctxBranchDetail, "ctrl+r", "ctrl+l", "reload"},
+		{ctxSort, "[", "<", "move the sort earlier"},
+		{ctxSort, "]", ">", "move the sort later"},
 		{ctxRepoDetail, "space", ";", "find"},
 		{ctxRepoList, "a", actionLeader, "actions"},
 		{ctxRepoDetail, "a", actionLeader, "actions"},

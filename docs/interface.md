@@ -15,12 +15,15 @@ start.
 | `/` | Fuzzy search by name |
 | `f` / `s` | Filter and sort panels, floating at the bottom right |
 | `:` | Command mode |
-| `r` | Refresh, clearing caches |
+| `r` / `ctrl+l` | Refresh, clearing caches |
 | `space` / `V` | Check (mark) the row under the cursor / open a line-wise range motions extend |
 | `,` | Verbs for what is checked, or for whatever the current view has selected |
 | `!` | Shell in the repo, back here on `exit` |
 | `Y` / `P` | Yank the selection's reference / publish it: `P` then `p` push, `n` new PR, `m` squash-merge |
 | `T` / `R` / `tab` | Switch to the Tasks tab, back to Repos, or to the other tab |
+| `K` | Show or hide the detail of the repo under the cursor |
+| `g p` | Parallel checkouts of the repo under the cursor |
+| `.` | Repeat the last `:command` |
 | `?` | Help legend |
 | `q` | Quit from the list or the Tasks tab, and go back or close elsewhere |
 
@@ -124,7 +127,7 @@ in a scrolling pane (`j`/`k`, `pgup`/`pgdn`, `gg`/`G`, and `esc` to return), and
 Filter (`f`), sort (`s`), and the verb menu (`,`) float as a which-key panel at the
 bottom right of the list without moving a line of it. A filter key toggles its
 filter and keeps the panel open, `*` clears every filter, and `esc` closes it. The
-sort panel numbers the active sorts in priority order, and `[` and `]` move the sort
+sort panel numbers the active sorts in priority order, and `<` and `>` move the sort
 you pressed last. Active filters, the `:filter` predicate, and a `/` search show as
 chips on the line above the table header, and the header reads "N of M repos".
 ![The filter panel over the list, with the detail of the selected repo](images/wide-filter.png)
@@ -145,7 +148,7 @@ One region shows the repo under the cursor, placed by width:
 | Width | Placement |
 |-------|-----------|
 | 140 columns and up | Beside the table, which stops at 100 cells. Always shown |
-| 100 to 139 | Below the table, 60% of the body. `v` shows and hides it |
+| 100 to 139 | Below the table, 60% of the body. `K` shows and hides it |
 | Under 100 | None. `enter` opens the focused view |
 
 It holds the repo's NEEDS items in words, then the state behind them (changed

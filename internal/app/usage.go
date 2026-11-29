@@ -294,8 +294,8 @@ func sortKeys() []keyusage.Binding {
 	modes := models.AllSortModes()
 	out := make([]keyusage.Binding, 0, len(modes)+3)
 	out = append(out,
-		keyusage.Binding{Keys: []string{"["}, What: "move up"},
-		keyusage.Binding{Keys: []string{"]"}, What: "move down"},
+		keyusage.Binding{Keys: []string{"<"}, What: "move up"},
+		keyusage.Binding{Keys: []string{">"}, What: "move down"},
 		keyusage.Binding{Keys: []string{"*"}, What: "reset the sorts"})
 
 	for _, mode := range modes {

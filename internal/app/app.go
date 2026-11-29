@@ -81,7 +81,6 @@ type Model struct {
 	completionCandidates []CompletionCandidate
 	completionIndex      int
 	commandHistory       []string
-	pendingRepeat        bool
 	pendingTop           bool
 
 	predicateText string

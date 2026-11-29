@@ -138,7 +138,7 @@ func (m Model) sortPanelHints() []keyhint.Hint {
 
 	if len(m.enabledSorts()) > 1 && m.activeSorts[m.sortCursor].IsEnabled() {
 		hints = append(hints, keyhint.Hint{
-			Key: keyBracketPair, What: "move " + m.activeSorts[m.sortCursor].Mode.String(),
+			Key: keySortMovePair, What: "move " + m.activeSorts[m.sortCursor].Mode.String(),
 		})
 	}
 

@@ -84,11 +84,11 @@ func TestDetailToggleHintAndKeyByWidth(t *testing.T) {
 
 		hasHint := len(m.detailHints()) > 0
 		if hasHint != tc.wantHint {
-			t.Errorf("width %d: v hint shown = %v, want %v", tc.width, hasHint, tc.wantHint)
+			t.Errorf("width %d: K hint shown = %v, want %v", tc.width, hasHint, tc.wantHint)
 		}
 
-		if toggled, _ := pressKeys(t, m, "v"); toggled.detailOpen != tc.wantOpen {
-			t.Errorf("width %d: v left detailOpen = %v, want %v", tc.width, toggled.detailOpen, tc.wantOpen)
+		if toggled, _ := pressKeys(t, m, "K"); toggled.detailOpen != tc.wantOpen {
+			t.Errorf("width %d: K left detailOpen = %v, want %v", tc.width, toggled.detailOpen, tc.wantOpen)
 		}
 	}
 }

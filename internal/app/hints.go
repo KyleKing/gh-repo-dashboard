@@ -60,10 +60,10 @@ func (m Model) detailHints() []keyhint.Hint {
 	case !m.detailToggleable():
 		return nil
 	case m.detailOpen:
-		return []keyhint.Hint{{Key: "v", What: "hide", Priority: 11}}
+		return []keyhint.Hint{{Key: "K", What: "hide", Priority: 11}}
 	}
 
-	return []keyhint.Hint{{Key: "v", What: "detail", Priority: 3}}
+	return []keyhint.Hint{{Key: "K", What: "detail", Priority: 3}}
 }
 
 // listKeyHints lists every repo-list hint in render order.
@@ -119,7 +119,7 @@ func filterPanelFooter(hasPredicate bool) []keyhint.Hint {
 //nolint:mnd // the numbers are this footer's collapse order, not constants used elsewhere
 func sortPanelFooter() []keyhint.Hint {
 	return []keyhint.Hint{
-		{Key: keyBracketPair, What: "reorder", Priority: 4},
+		{Key: keySortMovePair, What: "reorder", Priority: 4},
 		{Key: "*", What: "reset", Priority: 3},
 		{Key: keyEsc + "/q", What: descClose, Priority: 7},
 	}
