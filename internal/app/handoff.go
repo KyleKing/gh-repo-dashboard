@@ -130,8 +130,9 @@ func (m Model) resultTarget(results []findResult) (handoffTarget, bool) {
 }
 
 // handoffActions offers each interactive task whose placeholders the target
-// has a value for, except the built-in shell, which has the shell key. A key is the first letter or digit of the task's name that
-// no earlier verb in the menu has taken.
+// has a value for, except the built-in shell, which has the shell key. A key is
+// the first letter or digit of the task's name that no earlier verb in the menu
+// has taken.
 func (m Model) handoffActions(taken []string, target handoffTarget) []panelAction {
 	var actions []panelAction
 

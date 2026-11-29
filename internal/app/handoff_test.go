@@ -52,7 +52,11 @@ func TestVerbsMenuOffersAHandoffOnlyWhereItsPlaceholdersExist(t *testing.T) {
 	}{
 		{"on a PR", panelPRs, []string{"review it (hand-off)", "lazygit (hand-off)"}, nil},
 		{"on a branch without a PR", panelBranches, []string{"lazygit (hand-off)"}, []string{"review it (hand-off)"}},
-		{"on the repo", panelStatus, []string{"lazygit (hand-off)"}, []string{"review it (hand-off)", "a shell in the repo (hand-off)"}},
+		{
+			"on the repo", panelStatus,
+			[]string{"lazygit (hand-off)"},
+			[]string{"review it (hand-off)", "a shell in the repo (hand-off)"},
+		},
 	}
 
 	for _, tt := range tests {

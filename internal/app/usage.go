@@ -207,9 +207,9 @@ func verbs(actions []panelAction) []keyusage.Binding {
 
 func publishKeys() []keyusage.Binding {
 	return []keyusage.Binding{
-		{Keys: []string{"p"}, What: "push"},
-		{Keys: []string{"n"}, What: "new PR"},
-		{Keys: []string{"m"}, What: "squash-merge"},
+		{Keys: []string{"p"}, What: namePush},
+		{Keys: []string{"n"}, What: nameNewPR},
+		{Keys: []string{"m"}, What: nameSquashMerge},
 	}
 }
 

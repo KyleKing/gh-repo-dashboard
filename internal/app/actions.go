@@ -460,7 +460,7 @@ func panelActionsFor(id panelID) []panelAction {
 	case panelPRs:
 		return []panelAction{
 			{key: "c", name: "check out", run: Model.startCheckoutPR},
-			{key: "m", name: "squash-merge", role: rolePublish, run: Model.startSquashMergePR},
+			{key: "m", name: nameSquashMerge, role: rolePublish, run: Model.startSquashMergePR},
 			{key: "o", name: nameOpenRemote, run: Model.openPRURL},
 			{key: "y", name: "copy number", role: roleYank, run: Model.copyPRNumber},
 		}
@@ -481,9 +481,9 @@ func panelActionsFor(id panelID) []panelAction {
 	case panelBranches:
 		return []panelAction{
 			{key: "d", name: "delete", run: Model.startDeleteBranch},
-			{key: "n", name: "new PR", role: rolePublish, run: Model.startCreatePR},
+			{key: "n", name: nameNewPR, role: rolePublish, run: Model.startCreatePR},
 			{key: "o", name: nameOpenRemote, run: Model.openBranchURL},
-			{key: "p", name: "push", role: rolePublish, run: Model.startPushBranch},
+			{key: "p", name: namePush, role: rolePublish, run: Model.startPushBranch},
 			{key: "s", name: "switch to it", run: Model.startSwitchBranch},
 			{key: "y", name: "copy name", role: roleYank, run: Model.copyBranchName},
 		}

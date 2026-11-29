@@ -1070,28 +1070,43 @@ func hasTextObjectPrefix(prefix string) bool {
 	return false
 }
 
-func (m Model) handleDetailKey(msg tea.KeyMsg) (tea.Model, tea.Cmd) {
-	if m.panelActions {
-		return m.handlePanelActionKey(msg)
-	}
+// handleDetailVerbKey answers the keys that run a verb on the focused panel's
+// selection: the menu, the publish chord, and yank. Handled is false for any other key.
+func (m Model) handleDetailVerbKey(msg tea.KeyMsg) (tea.Model, tea.Cmd, bool) {
+	switch {
+	case m.panelActions:
+		next, cmd := m.handlePanelActionKey(msg)
 
-	if m.publishPending {
+		return next, cmd, true
+
+	case m.publishPending:
 		m.publishPending = false
+		next, cmd := m.runRole(rolePublish, msg.String())
 
-		return m.runRole(rolePublish, msg.String())
+		return next, cmd, true
 	}
 
 	switch msg.String() {
 	case actionLeader:
 		m.panelActions = true
 
-		return m, nil
+		return m, nil, true
 	case publishKey:
 		m.publishPending = true
 
-		return m, statusCmd(publishPrompt)
+		return m, statusCmd(publishPrompt), true
 	case yankKey:
-		return m.runRole(roleYank, "")
+		next, cmd := m.runRole(roleYank, "")
+
+		return next, cmd, true
+	}
+
+	return m, nil, false
+}
+
+func (m Model) handleDetailKey(msg tea.KeyMsg) (tea.Model, tea.Cmd) {
+	if next, cmd, handled := m.handleDetailVerbKey(msg); handled {
+		return next, cmd
 	}
 
 	panels := m.panelSet(m.gridWidth())

@@ -670,7 +670,7 @@ func paletteHints(actions, results bool) []keyhint.Hint {
 	case results:
 		return []keyhint.Hint{
 			{Key: keyEnter, What: descOpen, Priority: 5},
-			{Key: markToggleKey, What: "check", Priority: 3},
+			{Key: markToggleKey, What: nameCheck, Priority: 3},
 			{Key: actionLeader, What: "act on set", Priority: 2},
 			{Key: "/", What: "edit query", Priority: 4},
 			{Key: keyNavPair, What: descNav, Priority: 1},

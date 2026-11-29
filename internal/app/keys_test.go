@@ -4,6 +4,7 @@ package app
 import (
 	"strings"
 	"testing"
+	"unicode/utf8"
 
 	tea "charm.land/bubbletea/v2"
 	"github.com/kyleking/aragonite/vcs"
@@ -668,7 +669,8 @@ func TestMovedKeysSayWhereTheyWent(t *testing.T) {
 			t.Parallel()
 
 			m := modelInContext(t, mv.ctx)
-			press := tea.KeyPressMsg{Code: []rune(mv.key)[0], Text: mv.key}
+			code, _ := utf8.DecodeRuneInString(mv.key)
+			press := tea.KeyPressMsg{Code: code, Text: mv.key}
 			switch mv.key {
 			case "space":
 				press = keyPress(' ')

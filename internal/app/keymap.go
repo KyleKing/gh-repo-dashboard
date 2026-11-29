@@ -8,6 +8,18 @@ import (
 	"github.com/kyleking/aragonite/tui/keys"
 )
 
+// Words and keys several tables and footers share.
+const (
+	nameCheck         = "check"
+	nameReload        = "reload"
+	namePush          = "push"
+	nameNewPR         = "new PR"
+	nameSquashMerge   = "squash-merge"
+	keyCtrlL          = "ctrl+l"
+	keyCtrlR          = "ctrl+r"
+	legendRefreshKeys = "r/ctrl+l"
+)
+
 // peersKey follows the g prefix to open a repo's parallel checkouts.
 const peersKey = "p"
 
@@ -92,11 +104,9 @@ func toolBindings() []keys.Binding {
 // bind derives the bubbles binding for actions from the table: the
 // single-key sequences press it, and the first action's first key labels it.
 func bind(actions ...string) key.Binding {
-	var (
-		pressed []string
-		label   string
-		what    string
-	)
+	pressed := make([]string, 0, len(actions))
+
+	var label, what string
 
 	for _, action := range actions {
 		i := slices.IndexFunc(toolBindings(), func(b keys.Binding) bool { return b.Action == action })
@@ -218,13 +228,13 @@ type movedKey struct {
 // is reserved it stays so.
 func movedKeys() []movedKey {
 	return []movedKey{
-		{ctxRepoList, "m", "space", "check"},
-		{ctxRepoList, "x", "space", "check"},
+		{ctxRepoList, "m", markToggleKey, nameCheck},
+		{ctxRepoList, "x", markToggleKey, nameCheck},
 		{ctxRepoList, "v", "K", "detail"},
 		{ctxRepoList, "]", "g p", "parallel checkouts"},
 		{ctxRepoList, "@", ".", "repeat"},
-		{ctxRepoList, "ctrl+r", "ctrl+l", "reload"},
-		{ctxRepoDetail, "ctrl+r", "ctrl+l", "reload"},
+		{ctxRepoList, keyCtrlR, keyCtrlL, nameReload},
+		{ctxRepoDetail, keyCtrlR, keyCtrlL, nameReload},
 		{ctxRepoDetail, "p", "1", "pull requests"},
 		{ctxRepoDetail, "c", "2", "CI"},
 		{ctxRepoDetail, "b", "3", "branches"},
@@ -232,17 +242,17 @@ func movedKeys() []movedKey {
 		{ctxRepoDetail, "t", "5", "stashes"},
 		{ctxRepoDetail, "n", "6", "notes"},
 		{ctxRepoDetail, "s", "0", "status"},
-		{ctxBranchDetail, "ctrl+r", "ctrl+l", "reload"},
+		{ctxBranchDetail, keyCtrlR, keyCtrlL, nameReload},
 		{ctxSort, "[", "<", "move the sort earlier"},
 		{ctxSort, "]", ">", "move the sort later"},
-		{ctxRepoDetail, "space", ";", "find"},
+		{ctxRepoDetail, markToggleKey, ";", "find"},
 		{ctxRepoList, "a", actionLeader, "actions"},
 		{ctxRepoDetail, "a", actionLeader, "actions"},
 		{ctxRepoList, "S", shellKey, "shell"},
 		{ctxRepoDetail, "S", shellKey, "shell"},
-		{ctxBranchDetail, "p", publishKey + " p", "push"},
-		{ctxBranchDetail, "N", publishKey + " n", "new PR"},
-		{ctxBranchDetail, "M", publishKey + " m", "squash-merge"},
+		{ctxBranchDetail, "p", publishKey + " p", namePush},
+		{ctxBranchDetail, "N", publishKey + " n", nameNewPR},
+		{ctxBranchDetail, "M", publishKey + " m", nameSquashMerge},
 		{ctxBranchDetail, "g", "C", "check out"},
 		{ctxBranchDetail, "y", yankKey, "yank"},
 	}

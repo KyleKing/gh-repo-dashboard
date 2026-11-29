@@ -53,15 +53,15 @@ func (m Model) branchDetailHints() []keyhint.Hint {
 	hints := []keyhint.Hint{
 		{Key: yankKey, What: "copy branch name", Priority: 3},
 		{Key: "c", What: "switch", Priority: 6},
-		{Key: publishKey + " p", What: "push", Priority: 5},
+		{Key: publishKey + " p", What: namePush, Priority: 5},
 	}
 
 	if m.branchDetail.PRInfo == nil {
-		hints = append(hints, keyhint.Hint{Key: publishKey + " n", What: "new PR", Priority: 4})
+		hints = append(hints, keyhint.Hint{Key: publishKey + " n", What: nameNewPR, Priority: 4})
 	} else {
 		hints = append(hints,
 			keyhint.Hint{Key: "o", What: "open PR URL", Priority: 4},
-			keyhint.Hint{Key: publishKey + " m", What: "squash-merge", Priority: 2})
+			keyhint.Hint{Key: publishKey + " m", What: nameSquashMerge, Priority: 2})
 	}
 
 	return append(hints,
