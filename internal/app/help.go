@@ -5,7 +5,6 @@ import (
 	"strings"
 
 	tea "charm.land/bubbletea/v2"
-	"charm.land/lipgloss/v2"
 	"github.com/kyleking/aragonite/tui/frame"
 	"github.com/kyleking/aragonite/tui/keyhint"
 	"github.com/kyleking/aragonite/tui/overlay"
@@ -87,12 +86,9 @@ func (m Model) helpScreen() screen {
 	base := under.baseScreen()
 
 	rows := m.helpRows()
-	body := padLines(strings.Split(base.body, "\n"), m.bodyHeight(), 0)
 	inner := max(1, min(len(rows), m.bodyHeight()-boxBorder))
 	box := overlay.Box(boxStyles(), m.helpTitle(), rows, inner, m.clampedHelpAt(len(rows), inner))
-
-	x := max(m.viewWidth()-lipgloss.Width(box[0])-1, 0)
-	base.body = strings.Join(overlay.Blit(body, box, x, len(body)-len(box)), "\n")
+	base.body = m.modalOver(base, strings.Join(box, "\n"))
 	base.hints = m.helpHints()
 	base.facts = append([]frame.Fact{{Text: "help", Tone: frame.Accent}}, base.facts...)
 

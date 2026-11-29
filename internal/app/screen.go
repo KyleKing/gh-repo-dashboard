@@ -2,6 +2,7 @@ package app
 
 import (
 	"fmt"
+	"slices"
 	"strings"
 
 	"charm.land/lipgloss/v2"
@@ -106,9 +107,32 @@ func indent(rendered string, cells int) string {
 	return strings.Join(lines, "\n")
 }
 
+// pinFooter puts help first and keeps it, and quit, on the line whatever else
+// the footer sheds.
+func pinFooter(hints []keyhint.Hint) []keyhint.Hint {
+	pinned := slices.Clone(hints)
+	for i := range pinned {
+		pinned[i].Pin = pinned[i].Key == "?" || pinned[i].Key == "q"
+	}
+
+	slices.SortStableFunc(pinned, func(a, b keyhint.Hint) int {
+		return boolRank(b.Key == "?") - boolRank(a.Key == "?")
+	})
+
+	return pinned
+}
+
+func boolRank(b bool) int {
+	if b {
+		return 1
+	}
+
+	return 0
+}
+
 func (m Model) currentScreen() screen {
 	s := m.baseScreen()
-	s.hints = m.brighten(m.keyContext(), s.hints)
+	s.hints = pinFooter(m.brighten(m.keyContext(), s.hints))
 
 	if panel := m.whichKeyPanel(); panel != nil {
 		s.panel = panel

@@ -175,3 +175,35 @@ func TestCompactGridStacksEveryPanel(t *testing.T) {
 		}
 	}
 }
+
+func TestModalsDrawOverTheLiveList(t *testing.T) {
+	t.Parallel()
+
+	for _, width := range []int{minTermWidth, 80, 112} {
+		t.Run(strconv.Itoa(width), func(t *testing.T) {
+			t.Parallel()
+
+			help := compactModel(width, 30).openHelp()
+			confirm, _ := compactModel(width, 30).confirmAction("Push?", "feature/login", nil)
+
+			if got := plainText(mustModel(t, confirm).renderScreen()); !strings.Contains(got, "alpha") {
+				t.Errorf("the confirm hides the list behind it:\n%s", got)
+			}
+
+			for name, m := range map[string]Model{"help": help, "confirm": mustModel(t, confirm)} {
+				for i, line := range strings.Split(m.renderScreen(), "\n") {
+					if w := lipgloss.Width(line); w > width {
+						t.Errorf("%s line %d is %d cells wide at %d columns", name, i, w, width)
+					}
+				}
+			}
+		})
+	}
+
+	m := compactModel(minTermWidth, 24)
+	m.statusMessage = strings.Repeat("a very long status message ", 6)
+
+	if footer := footerLine(m); !strings.Contains(footer, "[?]") || !strings.Contains(footer, "[q]") {
+		t.Errorf("a long status pushed help or quit out of the footer: %q", footer)
+	}
+}

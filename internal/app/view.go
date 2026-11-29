@@ -1,6 +1,8 @@
 package app
 
 import (
+	"strings"
+
 	tea "charm.land/bubbletea/v2"
 	"charm.land/lipgloss/v2"
 	"github.com/kyleking/aragonite/tui/overlay"
@@ -59,12 +61,15 @@ func withSelection(s lipgloss.Style, selected bool) lipgloss.Style {
 	return s
 }
 
-// centerModal centers content in the frame's body as a single block, and
-// clips it rather than letting an overlarge modal push itself off the screen.
+// modalOver centers content over the dimmed body of the screen underneath it,
+// clipping rather than letting an overlarge modal push itself off the screen.
 // The modals here carry their own border, so the overlay adds no frame of its
 // own.
-func centerModal(m Model, content string) string {
-	return overlay.Center(content, m.viewWidth(), m.bodyHeight(), overlay.Styles{})
+func (m Model) modalOver(under screen, content string) string {
+	body := padLines(strings.Split(under.body, "\n"), m.bodyHeight(), 0)
+
+	return overlay.Over(strings.Join(body, "\n"), content, m.viewWidth(), m.bodyHeight(),
+		overlay.Styles{Dim: styles.Skin.Muted})
 }
 
 // truncate shortens s to at most maxLen terminal cells, marking the cut with

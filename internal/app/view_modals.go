@@ -19,9 +19,14 @@ func (m Model) confirmScreen() screen {
 		return m.repoListScreen()
 	}
 
+	under := m
+	under.viewMode = m.pendingAction.returnMode
+	base := under.baseScreen()
+
 	return screen{
-		title: appTitle,
-		body:  m.renderConfirmModal(),
+		title: base.title,
+		facts: base.facts,
+		body:  m.modalOver(base, m.renderConfirmModal()),
 		hints: []keyhint.Hint{
 			{Key: "y/enter", What: "confirm", Priority: 2},
 			{Key: "n/esc", What: "cancel", Priority: 1},
@@ -50,7 +55,7 @@ func (m Model) renderConfirmModal() string {
 		Padding(confirmModalVPad, confirmModalHPad).
 		Render(b.String())
 
-	return centerModal(m, content)
+	return content
 }
 
 // countForFilter previews the fleet-wide count with mode forced to
