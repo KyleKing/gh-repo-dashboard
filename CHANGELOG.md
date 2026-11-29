@@ -1,3 +1,18 @@
+## v1.24.0 (2026-11-29)
+
+### Feat
+
+- draw modals over the dimmed live screen and pin help and quit in the footer
+- hint panel jump keys, name hidden columns, legend for NEEDS tokens, plainer help
+- **keys**: mark with m, back out of nested views with q, copy a branch with y
+- name the scanned paths and config file when no repos are found
+
+### Fix
+
+- **find**: search only the focused repo when the find opens from it
+- lead the gh auth notice with its remedy
+- **layout**: fit compact rows to narrow terminals and gate below 50 columns
+
 ## v1.23.0 (2026-11-14)
 
 ### Feat
