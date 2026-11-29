@@ -4,7 +4,10 @@ The Vision in [ROADMAP.md](../../ROADMAP.md) promises text objects, operators, a
 composition. Two of the three shipped. This is the design for the third, and for
 the leader key that ended up the only door to both.
 
-Status: shipped. What the build settled records the calls made along the way.
+Status: shipped. What the build settled records the calls made along the way. The
+keys have moved since: the verb menu is `,`, rows are checked with `space`, `!` is
+the family shell, and the operator-then-object sentence is a menu verb then an
+object (`, f d r`).
 
 ## Problem
 

@@ -46,7 +46,7 @@ gh repo-dashboard run gc --dry-run
 # Narrow further with a predicate, and skip a confirm prompt
 gh repo-dashboard run copier-update --where 'clean' --yes
 
-# Fetch every repo, as the TUI's !ff does
+# Fetch every repo, as the TUI's , f f does
 gh repo-dashboard run fetch
 
 # Run every task on the repos whose every schedule is due

@@ -295,7 +295,7 @@ func (m Model) routeKeyMsg(msg tea.KeyMsg) (tea.Model, tea.Cmd) {
 // movedNotice answers a key whose job moved, unless a menu or an operator is
 // waiting for that key as its next press.
 func (m Model) movedNotice(msg tea.KeyMsg) (string, bool) {
-	if m.panelActions || m.pendingOperator != "" || m.operatorLeaderPending || m.pendingTop || m.pendingRepeat {
+	if m.panelActions || m.pendingOperator != "" || m.publishPending || m.pendingTop || m.pendingRepeat {
 		return "", false
 	}
 
@@ -647,11 +647,6 @@ func (m Model) handleGrammarKey(msg tea.KeyMsg) (tea.Model, tea.Cmd, bool) {
 
 		return next, cmd, true
 
-	case m.operatorLeaderPending:
-		next, cmd := m.handleOperatorLeaderKey(msg)
-
-		return next, cmd, true
-
 	case m.pendingOperator != "":
 		next, cmd := m.handleOperatorPendingKey(msg)
 
@@ -670,12 +665,6 @@ func (m Model) handleGrammarKey(msg tea.KeyMsg) (tea.Model, tea.Cmd, bool) {
 
 	if newM, handled := m.handleMarkKey(msg); handled {
 		return newM, nil, true
-	}
-
-	if msg.String() == operatorLeader {
-		m.operatorLeaderPending = true
-
-		return m, nil, true
 	}
 
 	return m, nil, false
@@ -1025,30 +1014,6 @@ func (m Model) dismissListLayer() (tea.Model, tea.Cmd) {
 	return m, statusCmd("q quits")
 }
 
-// handleOperatorLeaderKey takes the verb after "!" and parks it waiting for a
-// text object, which is what "!fdr" has always spelled and what the leader now
-// reaches without going through the menu first. The object is always asked
-// for: "sr" already names the marked repos, so consuming the marks here would
-// retire a text object rather than fill one.
-func (m Model) handleOperatorLeaderKey(msg tea.KeyMsg) (tea.Model, tea.Cmd) {
-	m.operatorLeaderPending = false
-
-	keyStr := msg.String()
-	if keyStr == keyEsc {
-		return m, nil
-	}
-
-	op, ok := lookupOperator(strings.ToUpper(keyStr))
-	if !ok {
-		return m, statusCmd("Unknown operator: " + keyStr)
-	}
-
-	m.pendingOperator = op.Key
-	m.pendingObject = ""
-
-	return m, nil
-}
-
 func (m Model) handleOperatorPendingKey(msg tea.KeyMsg) (tea.Model, tea.Cmd) {
 	op, ok := lookupOperator(m.pendingOperator)
 	if !ok {
@@ -1117,9 +1082,23 @@ func (m Model) handleDetailKey(msg tea.KeyMsg) (tea.Model, tea.Cmd) {
 		return m.handlePanelActionKey(msg)
 	}
 
-	if msg.String() == actionLeader {
+	if m.publishPending {
+		m.publishPending = false
+
+		return m.runRole(rolePublish, msg.String())
+	}
+
+	switch msg.String() {
+	case actionLeader:
 		m.panelActions = true
+
 		return m, nil
+	case publishKey:
+		m.publishPending = true
+
+		return m, statusCmd(publishPrompt)
+	case yankKey:
+		return m.runRole(roleYank, "")
 	}
 
 	panels := m.panelSet(m.gridWidth())
@@ -1334,15 +1313,6 @@ func (m Model) handleActionKey(msg tea.KeyMsg) (tea.Model, tea.Cmd) {
 
 	case key.Matches(msg, m.keys.SwitchBranch):
 		return m.startSwitchBranch()
-
-	case key.Matches(msg, m.keys.PushBranch):
-		return m.startPushBranch()
-
-	case key.Matches(msg, m.keys.CreatePR):
-		return m.startCreatePR()
-
-	case key.Matches(msg, m.keys.MergePR):
-		return m.startSquashMergePR()
 	}
 
 	return m, nil
@@ -1666,7 +1636,31 @@ func (m Model) openRepo(path string) (tea.Model, tea.Cmd) {
 	return m, tea.Batch(loadDetailCmd(path), m.spinner.Tick)
 }
 
+// publishPrompt names what the publish key waits for.
+const publishPrompt = "publish: p push, n new PR, m squash-merge, esc cancels"
+
+// publishLetter runs what the publish key's second press names on the branch
+// view's branch. Any other key cancels.
+func (m Model) publishLetter(msg tea.KeyMsg) (tea.Model, tea.Cmd) {
+	switch msg.String() {
+	case "p":
+		return m.startPushBranch()
+	case "n":
+		return m.startCreatePR()
+	case "m":
+		return m.startSquashMergePR()
+	}
+
+	return m, nil
+}
+
 func (m Model) handleBranchDetailKey(msg tea.KeyMsg) (tea.Model, tea.Cmd) {
+	if m.publishPending {
+		m.publishPending = false
+
+		return m.publishLetter(msg)
+	}
+
 	switch {
 	case msg.String() == keyCtrlC:
 		return m, tea.Quit
@@ -1678,8 +1672,13 @@ func (m Model) handleBranchDetailKey(msg tea.KeyMsg) (tea.Model, tea.Cmd) {
 	case key.Matches(msg, m.keys.Refresh):
 		return m.handleRefresh()
 
-	case key.Matches(msg, m.keys.CopyBranch):
+	case key.Matches(msg, m.keys.Yank):
 		return m, copyToClipboardCmd(m.branchDetail.Branch.Name)
+
+	case key.Matches(msg, m.keys.Publish):
+		m.publishPending = true
+
+		return m, statusCmd(publishPrompt)
 
 	case key.Matches(msg, m.keys.OpenURL):
 		if m.branchDetail.PRInfo != nil && m.branchDetail.PRInfo.URL != "" {

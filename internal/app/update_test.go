@@ -369,7 +369,7 @@ func TestOperatorOverNothingStartsNoRun(t *testing.T) {
 	m := New(nil, 1)
 	m.filteredPaths = nil
 
-	opened, _ := m.Update(tea.KeyPressMsg{Code: '!', Text: "!"})
+	opened, _ := m.Update(tea.KeyPressMsg{Code: ',', Text: ","})
 	m = mustModel(t, opened)
 	intermediate, _ := m.Update(tea.KeyPressMsg{Code: 'f', Text: "f"})
 	m = mustModel(t, intermediate)
@@ -392,7 +392,7 @@ func TestOperatorStartsRunOverFilteredRepos(t *testing.T) {
 	m := New(nil, 1)
 	m.filteredPaths = []string{testRepo1Path, "/repo2"}
 
-	opened, _ := m.Update(tea.KeyPressMsg{Code: '!', Text: "!"})
+	opened, _ := m.Update(tea.KeyPressMsg{Code: ',', Text: ","})
 	m = mustModel(t, opened)
 	intermediate, _ := m.Update(tea.KeyPressMsg{Code: 'f', Text: "f"})
 	m = mustModel(t, intermediate)

@@ -49,7 +49,7 @@ the query until `tab` or `down` moves focus to the results, where `tab` marks
 rows, `a` targets every match when nothing is marked, and a repo result set
 commits to the existing selected-repos text object, so the batch operators
 compose with it exactly as `sr` does. "Which repos have PR 12" becomes `space`,
-`#12`, `tab`, `a`, pick the verb.
+`#12`, `tab`, `,`, pick the verb.
 
 Scope defaults to the repo you are in and `*` widens it, because a fleet-wide
 default would make the common case the one that needs narrowing. `space` opens

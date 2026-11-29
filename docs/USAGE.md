@@ -81,7 +81,7 @@ pressing `:`; bare keys act on the repo list.
 
 | Input | Result |
 |---|---|
-| press `!` `f` `d` `r` | opens the run view; starts run fetch (dirty); over 2 repos |
+| press `,` `f` `d` `r` | opens the run view; starts run fetch (dirty); over 2 repos |
 
 ## Search repos by name
 
@@ -102,7 +102,7 @@ pressing `:`; bare keys act on the repo list.
 | Input | Result |
 |---|---|
 | `:select where dirty` | selects dirty, dirty-pr |
-| press `!` `f` `s` `r` | opens the run view; starts run fetch (marked); over 2 repos |
+| press `,` `f` | opens the run view; starts run fetch (2 marked); over 2 repos |
 
 ## Find across the fleet, then commit the result set to a batch operator
 
@@ -111,6 +111,6 @@ pressing `:`; bare keys act on the repo list.
 | press `;` | opens the find view |
 | press `d` `i` `r` `t` `y` | find: dirty; matches: repo:dirty repo:dirty-pr |
 | press `tab` | opens the find view |
-| press `a` | opens the find view |
+| press `,` | opens the find view |
 | press `s` | selects dirty, dirty-pr |
-| press `!` `f` `s` `r` | opens the run view; starts run fetch (marked); over 2 repos |
+| press `,` `f` | opens the run view; starts run fetch (2 marked); over 2 repos |

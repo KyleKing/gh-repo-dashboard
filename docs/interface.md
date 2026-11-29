@@ -3,7 +3,7 @@
 ## Keys
 
 Press `?` for the legend of the view you are in. It is a scrolling box (`j`/`k`,
-`pgup`/`pgdn`), and a key that waits on a second press, like `a` or `!`, opens its
+`pgup`/`pgdn`), and a key that waits on a second press, like `,` or `P`, opens its
 own page that `esc` leaves. Trust it over this page, which lists only enough to
 start.
 
@@ -17,29 +17,34 @@ start.
 | `:` | Command mode |
 | `r` | Refresh, clearing caches |
 | `space` / `V` | Check (mark) the row under the cursor / open a line-wise range motions extend |
-| `a` | Verbs for what is marked, or for whatever the current view has selected |
-| `!` | Batch operator, then a text object |
+| `,` | Verbs for what is checked, or for whatever the current view has selected |
+| `!` | Shell in the repo, back here on `exit` |
+| `Y` / `P` | Yank the selection's reference / publish it: `P` then `p` push, `n` new PR, `m` squash-merge |
 | `T` / `R` / `tab` | Switch to the Tasks tab, back to Repos, or to the other tab |
 | `?` | Help legend |
 | `q` | Quit from the list or the Tasks tab, and go back or close elsewhere |
 
-Batch operations use a vim-style operator plus a text object, so `!f` alone
-waits for a scope. `space` checks rows and `sr` is the text object naming them, so
-`space space space !fsr` fetches three repos you pointed at. See
-[batch operations](./batch-operations.md).
+Batch operations are a menu verb plus a text object, so `, f` alone waits for a
+scope when nothing is checked. `space` checks rows, and a verb run with rows checked
+takes them without asking, so `space space space , f` fetches three repos you
+pointed at. See [batch operations](./batch-operations.md).
 
-Everything that writes lives behind `a` rather than on a key of its own, which
+Everything that writes lives behind `,` and `P` rather than on keys of its own, which
 keeps the single-key namespace for moving around and means the verbs on offer
-always match what is marked or selected. `a` then a letter runs one:
+always match what is checked or selected. `,` then a letter runs one:
 
 | Where | Verbs |
 |---|---|
 | Repo list | `f` fetch, `p` prune remote, `c` cleanup merged, `r` refresh PRs, each then a text object |
-| Status | `f` fetch, `p` prune remote, `c` cleanup merged, `o` open on remote, `y` copy path |
-| Branches | `s` switch, `p` push, `n` new PR, `d` delete, `o` open on remote, `y` copy name |
-| Peers | `y` copy path |
+| Status | `f` fetch, `p` prune remote, `c` cleanup merged, `o` open on remote |
+| Branches | `s` switch, `d` delete, `o` open on remote |
+| Peers | `d` toggle the uncommitted diff |
 | Stashes | `a` apply, `d` drop, `o` toggle the full diff |
-| Notes | `e` edit in `$EDITOR`, `y` copy path |
+| Notes | `e` edit in `$EDITOR` |
+
+`Y` copies what the focused panel selects (a path, branch name, PR number, or run URL).
+`P` is the publish chord on a branch or PR row: `P p` pushes, `P n` opens a PR, and
+`P m` squash-merges. The branch view takes the same chord.
 
 Anything that reaches the remote or destroys work asks first: push, new PR,
 squash-merge, PR checkout, prune, cleanup, branch delete, and stash drop. Answer
@@ -72,23 +77,23 @@ The split never moves, and focus shows only as the accent on a section rule and 
 cursor. Below 100 columns the detail pane stacks under the sections with at least six
 rows guaranteed. Each rule carries its jump key at the right end (`p`, `c`, `b`, `e`,
 `t`, `n`), and `s` selects the repo itself, where the detail pane lists its identity
-facts and `a` offers the repo-wide actions. `tab` and `l` move to the next section, `h`
+facts and `,` offers the repo-wide actions. `tab` and `l` move to the next section, `h`
 to the previous, and `j`/`k` walk the column as one list, crossing from the last row of
 one section into the first of the next.
 
 `enter` hands the keyboard to the detail pane, where `j`/`k` scroll its text and
-`esc` hands it back to the sections. `S` opens a shell in the repo (any row, in the list or here)
+`esc` hands it back to the sections. `!` opens a shell in the repo (any row, in the list or here)
 and returns to the dashboard on `exit`. `O` opens the selected branch in its own full-screen view.
 
 `;` opens the universal find, scoped to the repo you are in and fleet-wide from
 the list (`*` widens a repo-scoped query). The find opens with
-focus on its query line, where every key types, including `a`, `g`, and `:`. Type
+focus on its query line, where every key types, including `,`, `g`, and `:`. Type
 `#12` for a pull request number, `b`, `s`, `n`, or `r` plus a space to narrow to
 branches, stashes, notes, or repos, or plain text to search everything. `enter`
 opens the highlighted result where it lives.
 
 `tab`, `down`, or `ctrl-n` moves focus into the results, where letters are
-commands: `j`/`k` move, `space` checks a row, `tab` returns to the query line, and `a` offers verbs for the
+commands: `j`/`k` move, `space` checks a row, `tab` returns to the query line, and `,` offers verbs for the
 marked set (or every match), including committing its repos to the marked-repos
 text object so batch operators compose with the find. `/` or `i` returns to the
 query line, and `?` shows this legend. `q` closes the find from the results, and `ctrl-c` quits from either focus.
@@ -116,7 +121,7 @@ task reported, filling in as repos finish. `enter` on a row opens that repo's lo
 in a scrolling pane (`j`/`k`, `pgup`/`pgdn`, `gg`/`G`, and `esc` to return), and
 `ctrl-c` cancels the run. `esc` returns to the task list once the run is over.
 
-Filter (`f`), sort (`s`), and the verb menu (`a`) float as a which-key panel at the
+Filter (`f`), sort (`s`), and the verb menu (`,`) float as a which-key panel at the
 bottom right of the list without moving a line of it. A filter key toggles its
 filter and keeps the panel open, `*` clears every filter, and `esc` closes it. The
 sort panel numbers the active sorts in priority order, and `[` and `]` move the sort
@@ -229,5 +234,5 @@ The dashboard collects every configured notes filename it finds at a repo root,
 so a repo holding three of them shows all three. The defaults are `.doing`,
 `doing.md`, `doing.txt`, and `TODO.md`, and
 [configuration](./configuration.md) overrides the list. The dashboard only reads
-them: the Notes panel's `!e` verb hands the file to `$EDITOR` and reloads the
+them: the Notes panel's `, e` verb hands the file to `$EDITOR` and reloads the
 repo when the editor exits, so any change is one your editor made.

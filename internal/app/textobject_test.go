@@ -99,12 +99,12 @@ func TestOperatorComposition(t *testing.T) {
 		expectedTotal int
 		confirms      bool
 	}{
-		{"fetch dirty", "!fdr", "fetch (dirty)", 2, false},
-		{"fetch behind", "!fbr", "fetch (behind)", 1, false},
-		{"cleanup with PRs", "!cpr", "cleanup (with PRs)", 1, true},
-		{"prune all", "!par", "prune (all)", 4, true},
-		{"doubled operator", "!ff", "fetch", 4, false},
-		{"doubled cleanup", "!cc", "cleanup", 4, true},
+		{"fetch dirty", ",fdr", "fetch (dirty)", 2, false},
+		{"fetch behind", ",fbr", "fetch (behind)", 1, false},
+		{"cleanup with PRs", ",cpr", "cleanup (with PRs)", 1, true},
+		{"prune all", ",par", "prune (all)", 4, true},
+		{"doubled operator", ",ff", "fetch", 4, false},
+		{"doubled cleanup", ",cc", "cleanup", 4, true},
 	}
 	for _, tt := range tests {
 		t.Run(tt.name, func(t *testing.T) {
@@ -138,8 +138,8 @@ func TestOperatorSelectedComposition(t *testing.T) {
 	t.Parallel()
 	m := operatorModel()
 	m2, _ := m.ExecuteCommand("select where dirty")
-	m3, cmd := pressKeys(t, m2, "!fsr")
-	if m3.run.label != "fetch (marked)" {
+	m3, cmd := pressKeys(t, m2, ",f")
+	if m3.run.label != "fetch (2 marked)" {
 		t.Errorf("expected the marked scope, got %q", m3.run.label)
 	}
 	if len(m3.run.paths) != 2 {
@@ -153,7 +153,7 @@ func TestOperatorSelectedComposition(t *testing.T) {
 func TestOperatorEscCancels(t *testing.T) {
 	t.Parallel()
 	m := operatorModel()
-	m2, _ := pressKeys(t, m, "!f")
+	m2, _ := pressKeys(t, m, ",f")
 	if m2.pendingOperator != "F" {
 		t.Fatalf("expected pending operator F, got %q", m2.pendingOperator)
 	}
@@ -171,7 +171,7 @@ func TestOperatorEscCancels(t *testing.T) {
 func TestOperatorUnknownObjectCancels(t *testing.T) {
 	t.Parallel()
 	m := operatorModel()
-	m2, cmd := pressKeys(t, m, "!fz")
+	m2, cmd := pressKeys(t, m, ",fz")
 	if m2.pendingOperator != "" {
 		t.Error("expected unknown object to cancel pending operator")
 	}
@@ -191,7 +191,7 @@ func TestOperatorEmptyScope(t *testing.T) {
 	}
 	m.updateFilteredPaths()
 
-	m2, cmd := pressKeys(t, m, "!fbr")
+	m2, cmd := pressKeys(t, m, ",fbr")
 	if m2.viewMode == ViewModeTaskRun {
 		t.Error("empty scope must not start a batch")
 	}
@@ -209,7 +209,7 @@ func TestOperatorPendingFooterHint(t *testing.T) {
 	m.width = 100
 	m.height = 30
 
-	m2, _ := pressKeys(t, m, "!f")
+	m2, _ := pressKeys(t, m, ",f")
 	if !strings.Contains(m2.renderScreen(), "pending") {
 		t.Error("expected pending hint in footer")
 	}

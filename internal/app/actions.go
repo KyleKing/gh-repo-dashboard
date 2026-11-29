@@ -301,14 +301,22 @@ func (m Model) startSquashMergePR() (tea.Model, tea.Cmd) {
 	return m.confirmAction("Squash-merge pull request?", detail, squashMergePRCmd(m.selectedRepo, pr.Number))
 }
 
-// actionLeader opens the verb menu over whatever is targeted, and
-// operatorLeader starts an operator waiting for its text object. They are
-// separate keys because they are separate grammars: a menu is a list you read,
-// an operator is a sentence you compose. One key introducing both is what made
-// neither discoverable.
+// actionLeader opens the verb menu over whatever is targeted. A batch verb in
+// it waits for a text object, which is how "fdr" fetches the dirty repos.
+const actionLeader = ","
+
+// yankKey copies the focused item's reference, and publishKey starts the
+// chord that sends a branch's work off the machine (push, new PR, merge).
 const (
-	actionLeader   = "a"
-	operatorLeader = "!"
+	yankKey    = "Y"
+	publishKey = "P"
+)
+
+// The roles a verb can play outside the menu. A yank verb is run by yankKey and a
+// publish verb by publishKey and its own letter, and neither is drawn in the menu.
+const (
+	roleYank    = "yank"
+	rolePublish = "publish"
 )
 
 // panelAction is one verb the leader key offers. Keys are scoped to a panel,
@@ -317,7 +325,45 @@ const (
 type panelAction struct {
 	key  string
 	name string
+	role string
 	run  func(Model) (tea.Model, tea.Cmd)
+}
+
+// plainActions are the verbs a menu draws: those with no role of their own.
+func plainActions(actions []panelAction) []panelAction {
+	return slices.DeleteFunc(slices.Clone(actions), func(a panelAction) bool { return a.role != "" })
+}
+
+// actionWithRole finds the verb of role on key ("" matches any key) in the panel's verbs.
+func actionWithRole(id panelID, role, key string) (panelAction, bool) {
+	i := slices.IndexFunc(panelActionsFor(id), func(a panelAction) bool {
+		return a.role == role && (key == "" || a.key == key)
+	})
+	if i < 0 {
+		return panelAction{}, false
+	}
+
+	return panelActionsFor(id)[i], true
+}
+
+// focusedPanelID is the panel whose selection the verbs act on.
+func (m Model) focusedPanelID() panelID {
+	panels := m.panelSet(m.sectionWidth())
+	if i := panelIndex(panels, m.focusedPanel); i >= 0 {
+		return panels[i].id
+	}
+
+	return panelStatus
+}
+
+// runRole runs the focused panel's verb of role on key, as yankKey and the publish chord do.
+func (m Model) runRole(role, key string) (tea.Model, tea.Cmd) {
+	action, ok := actionWithRole(m.focusedPanelID(), role, key)
+	if !ok {
+		return m, nil
+	}
+
+	return action.run(m)
 }
 
 // actionMenu is what the open verb menu is acting on and what it offers, which
@@ -346,14 +392,14 @@ func (m Model) actionMenu() actionMenu {
 		return actionMenu{
 			title:   panels[i].title,
 			target:  m.panelDetailTitle(panels[i]),
-			actions: m.withHandoffs(panelActionsFor(panels[i].id), focus, focusOK),
+			actions: m.withHandoffs(plainActions(panelActionsFor(panels[i].id)), focus, focusOK),
 		}
 	}
 
 	return actionMenu{
 		title:   tabNameStatus,
 		target:  m.summaries[m.selectedRepo].Name(),
-		actions: m.withHandoffs(panelActionsFor(panelStatus), focus, focusOK),
+		actions: m.withHandoffs(plainActions(panelActionsFor(panelStatus)), focus, focusOK),
 	}
 }
 
@@ -365,7 +411,7 @@ type actionMenu struct {
 }
 
 // listActions are the batch operators, which each still want a text object
-// after the verb ("!fdr" fetches the dirty repos, "!ff" the filtered set).
+// after the verb (", f dr" fetches the dirty repos, ", f f" the filtered set).
 // They sit behind the leader rather than on capital letters of their own,
 // which is what frees those letters for the tab bar.
 func listActions(marked bool) []panelAction {
@@ -414,14 +460,14 @@ func panelActionsFor(id panelID) []panelAction {
 	case panelPRs:
 		return []panelAction{
 			{key: "c", name: "check out", run: Model.startCheckoutPR},
-			{key: "m", name: "squash-merge", run: Model.startSquashMergePR},
+			{key: "m", name: "squash-merge", role: rolePublish, run: Model.startSquashMergePR},
 			{key: "o", name: nameOpenRemote, run: Model.openPRURL},
-			{key: "y", name: "copy number", run: Model.copyPRNumber},
+			{key: "y", name: "copy number", role: roleYank, run: Model.copyPRNumber},
 		}
 	case panelCI:
 		return []panelAction{
 			{key: "o", name: "open the run", run: Model.openRunURL},
-			{key: "y", name: "copy run URL", run: Model.copyRunURL},
+			{key: "y", name: "copy run URL", role: roleYank, run: Model.copyRunURL},
 		}
 	case panelStatus:
 		return []panelAction{
@@ -430,26 +476,26 @@ func panelActionsFor(id panelID) []panelAction {
 			{key: "f", name: nameFetch, run: Model.startRepoFetch},
 			{key: "o", name: nameOpenRemote, run: Model.openRepoURL},
 			{key: "p", name: "prune remote", run: Model.startRepoPruneRemote},
-			{key: "y", name: nameCopyPath, run: Model.copyRepoPath},
+			{key: "y", name: nameCopyPath, role: roleYank, run: Model.copyRepoPath},
 		}
 	case panelBranches:
 		return []panelAction{
 			{key: "d", name: "delete", run: Model.startDeleteBranch},
-			{key: "n", name: "new PR", run: Model.startCreatePR},
+			{key: "n", name: "new PR", role: rolePublish, run: Model.startCreatePR},
 			{key: "o", name: nameOpenRemote, run: Model.openBranchURL},
-			{key: "p", name: "push", run: Model.startPushBranch},
+			{key: "p", name: "push", role: rolePublish, run: Model.startPushBranch},
 			{key: "s", name: "switch to it", run: Model.startSwitchBranch},
-			{key: "y", name: "copy name", run: Model.copyBranchName},
+			{key: "y", name: "copy name", role: roleYank, run: Model.copyBranchName},
 		}
 	case panelPeers:
 		return []panelAction{
 			{key: "d", name: nameToggleDiff, run: Model.toggleUncommittedDiff},
-			{key: "y", name: nameCopyPath, run: Model.copyPeerPath},
+			{key: "y", name: nameCopyPath, role: roleYank, run: Model.copyPeerPath},
 		}
 	case panelNotes:
 		return []panelAction{
 			{key: "e", name: "edit in $EDITOR", run: Model.editSelectedNote},
-			{key: "y", name: nameCopyPath, run: Model.copyNotePath},
+			{key: "y", name: nameCopyPath, role: roleYank, run: Model.copyNotePath},
 		}
 	case panelStashes:
 		return []panelAction{
@@ -736,6 +782,10 @@ func (m Model) handlePanelActionKey(msg tea.KeyMsg) (tea.Model, tea.Cmd) {
 		if action.key == msg.String() {
 			return action.run(m)
 		}
+	}
+
+	if msg.String() == "y" && m.viewMode != ViewModeRepoList {
+		return m, statusCmd("y moved to " + yankKey + " (yank)")
 	}
 
 	return m, nil

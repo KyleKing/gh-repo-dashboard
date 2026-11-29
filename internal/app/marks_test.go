@@ -9,9 +9,9 @@ import (
 )
 
 // TestMarkFillsTheSelectedTextObject is the point of the whole feature: the
-// "sr" text object named a set the keyboard had no way to fill, so "!fsr" was
-// a sentence nobody could say. Marking two rows and composing the operator
-// over them proves the loop closed.
+// "sr" text object named a set the keyboard had no way to fill. Checking two
+// rows and running a batch verb from the menu proves the loop closed: the verb
+// takes the checked rows without asking for an object.
 func TestMarkFillsTheSelectedTextObject(t *testing.T) {
 	t.Parallel()
 
@@ -20,8 +20,8 @@ func TestMarkFillsTheSelectedTextObject(t *testing.T) {
 		t.Fatalf("expected 2 marked rows, got %d", got)
 	}
 
-	ran, cmd := pressKeys(t, marked, "!fsr")
-	if ran.run.label != "fetch (marked)" {
+	ran, cmd := pressKeys(t, marked, ",f")
+	if ran.run.label != "fetch (2 marked)" {
 		t.Errorf("expected the marked scope, got %q", ran.run.label)
 	}
 	if len(ran.run.paths) != 2 {

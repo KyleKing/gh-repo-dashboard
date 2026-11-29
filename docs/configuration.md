@@ -53,7 +53,7 @@ repo) cannot be read by `git log` and is always kept.
 
 ## Diff viewer
 
-A stash's full patch (`!o` in the Stashes panel) renders through the same
+A stash's full patch (`, o` in the Stashes panel) renders through the same
 external diff command git itself would run, so a repo or global
 `diff.external = difft` is picked up with no further setup. `[diff] external`
 overrides it for this tool alone.
@@ -130,7 +130,7 @@ interactive = true
 
 `run` may use `{path}`, `{repo}` (`owner/name` when the repo has a remote), `{pr}`, and
 `{branch}`, each filled in shell-quoted. The command runs under `sh -c` in the row's
-directory with `REPO_NAME` and `REPO_PATH` set. A hand-off appears in the `a` verbs menu
+directory with `REPO_NAME` and `REPO_PATH` set. A hand-off appears in the `,` verbs menu
 (repo list, focused view sections, and a find result set of exactly one) only where every
 placeholder it names has a value, so `review` shows on a PR and not on a repo with none.
 Its menu key is the first letter of its name that the menu has not already used, then a digit.
@@ -139,7 +139,7 @@ A hand-off may not set `where`, `every`, or `concurrency`, and may not name anot
 placeholder. Either stops the program at startup. Hand-offs do not appear in the Tasks tab
 and `gh repo-dashboard run` does not know them. `confirm = true` asks first.
 
-The built-in `shell` hand-off opens `$SHELL` in the repo, on `S` in the list and the focused
+The built-in `shell` hand-off opens `$SHELL` in the repo, on `!` in the list and the focused
 view. `shell` is reserved like the other built-in names.
 
 ## Caching

@@ -2,7 +2,7 @@ doc: Select repos by predicate, then fetch the selection
 given standard
 when :select where dirty
 then selected = dirty dirty-pr
-when keys ! f s r
+when keys , f
 then view = run
-then task = fetch (marked)
+then task = fetch (2 marked)
 then total = 2

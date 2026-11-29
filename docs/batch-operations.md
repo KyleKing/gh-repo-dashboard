@@ -4,7 +4,7 @@ Fetch, prune, merged-branch cleanup, and PR refresh are built-in
 [tasks](./configuration.md#tasks) that run across many repositories at once.
 They share the engine, the run view, the logs, and the last-run stamps with the
 tasks in `config.toml`, so `gh repo-dashboard run fetch` runs the same code as
-`!ff`. A run keeps going when one repo fails.
+`, f f`. A run keeps going when one repo fails.
 
 | Task | Does | Asks first |
 |------|------|------------|
@@ -19,15 +19,15 @@ a time to stay inside the GitHub API budget.
 
 ## Scoping the run
 
-Each operation is a verb under the `!` leader that waits for a text object, so
-the scope is always explicit before anything runs.
+Each operation is a verb in the `,` menu that waits for a text object (or takes the
+checked rows), so the scope is always explicit before anything runs.
 
 | Verb | Task |
 |----------|------|
-| `!f` | Fetch all |
-| `!p` | Prune remote |
-| `!c` | Cleanup merged branches |
-| `!r` | Refresh PR data |
+| `, f` | Fetch all |
+| `, p` | Prune remote |
+| `, c` | Cleanup merged branches |
+| `, r` | Refresh PR data |
 
 | Text object | Scope |
 |-------------|-------|
@@ -38,7 +38,7 @@ the scope is always explicit before anything runs.
 | `pr` | Repos with PRs |
 | `sr` | Marked repos (`space` checks one, `V` opens a range, `:select` fills the same set) |
 
-`!fdr` fetches every dirty repo, and repeating the verb (`!ff`) runs it over the
+`, f d r` fetches every dirty repo, and repeating the verb (`, f f`) runs it over the
 filtered set. `@:` repeats the last `:command`.
 
 Command mode takes a predicate instead: `:fetch dirty and has_pr`,

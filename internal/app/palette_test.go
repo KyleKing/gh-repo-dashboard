@@ -258,7 +258,7 @@ func TestPaletteRendersItsMatchesAndFooter(t *testing.T) {
 	}
 
 	rendered = plainText(m.focusPaletteResults().renderScreen())
-	for _, want := range []string{"[a]ct on set", "[space] check", "[/] edit query"} {
+	for _, want := range []string{"[,] act on set", "[space] check", "[/] edit query"} {
 		if !strings.Contains(rendered, want) {
 			t.Errorf("the results footer is missing %q:\n%s", want, rendered)
 		}
@@ -311,7 +311,7 @@ func TestPaletteFocusMovesBetweenTheQueryAndTheResults(t *testing.T) {
 		{"tab moves into the results", []tea.KeyPressMsg{keyPress('#'), keyPress('1'), tab}, "#1", true, false, 0},
 		{"down moves in", []tea.KeyPressMsg{down}, "", true, false, 0},
 		{"ctrl-n moves in", []tea.KeyPressMsg{ctrlN}, "", true, false, 0},
-		{"a opens the verbs from the results", []tea.KeyPressMsg{down, keyPress('a')}, "", true, true, 0},
+		{", opens the verbs from the results", []tea.KeyPressMsg{down, keyPress(',')}, "", true, true, 0},
 		{"space checks from the results", []tea.KeyPressMsg{down, keyPress(' '), keyPress(' ')}, "", true, false, 2},
 		{"tab returns to the query", []tea.KeyPressMsg{down, tab, keyPress('b')}, "b", false, false, 0},
 		{"slash returns to the query", []tea.KeyPressMsg{down, keyPress('/'), keyPress('a')}, "a", false, false, 0},

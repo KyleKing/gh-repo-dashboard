@@ -260,17 +260,17 @@ func TestPanelActionMenuRunsAVerbAndClosesOnAnythingElse(t *testing.T) {
 		t.Fatal("the leader key should open the verb menu")
 	}
 	menu := plainText(opened.renderScreen())
-	if !strings.Contains(menu, "push") || !strings.Contains(menu, "feature/thing") {
+	if !strings.Contains(menu, "switch to it") || !strings.Contains(menu, "feature/thing") {
 		t.Errorf("the open menu should list the branch verbs against the selection, got %q", menu)
 	}
 
-	ranModel, _ := opened.handleDetailKey(keyPress('p'))
-	ran := mustModel(t, ranModel)
-	if ran.panelActions {
+	ranModel, _ := opened.handleDetailKey(keyPress('s'))
+	if mustModel(t, ranModel).panelActions {
 		t.Error("running a verb should close the menu")
 	}
-	if ran.viewMode != ViewModeConfirm {
-		t.Errorf("push should park behind a confirmation, got %v", ran.viewMode)
+
+	if pushed, _ := pressKeys(t, m, "Pp"); pushed.viewMode != ViewModeConfirm {
+		t.Errorf("P p should park the push behind a confirmation, got %v", pushed.viewMode)
 	}
 
 	backedOutModel, _ := opened.handleDetailKey(keyPress('z'))
@@ -299,7 +299,7 @@ func TestPanelActionMenuKeepsItsVerbsUnderALongTitle(t *testing.T) {
 	m.panelActions = true
 
 	view := plainText(m.renderScreen())
-	for _, verb := range panelActionsFor(panelBranches) {
+	for _, verb := range plainActions(panelActionsFor(panelBranches)) {
 		if !strings.Contains(view, verb.name) {
 			t.Errorf("the menu dropped %q:\n%s", verb.name, view)
 		}

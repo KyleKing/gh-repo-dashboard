@@ -92,9 +92,8 @@ type Model struct {
 	// marks rather than merging into them, so leaving restores what was there.
 	visualMode   bool
 	visualAnchor int
-	// operatorLeaderPending is "!" waiting for the verb that follows it, the
-	// step before pendingOperator holds one.
-	operatorLeaderPending bool
+	// publishPending is the publish key waiting for the letter that names what goes out.
+	publishPending bool
 
 	pendingOperator string
 	pendingObject   string

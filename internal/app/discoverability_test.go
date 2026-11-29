@@ -140,7 +140,7 @@ func TestHelpCoversTheCommandLayer(t *testing.T) {
 
 	help := legendText(New(nil, 1).openHelp())
 
-	for _, want := range []string{"commands", "@:", ":history", operatorLeader + "  a batch task"} {
+	for _, want := range []string{"commands", "@:", ":history", actionLeader + "  verbs for the checked rows"} {
 		if !strings.Contains(help, want) {
 			t.Errorf("help legend is missing %q:\n%s", want, help)
 		}
@@ -185,8 +185,8 @@ func TestHelpScrollsWalksPagesAndReturnsToItsView(t *testing.T) {
 		t.Errorf("help did not scroll to the end of the legend:\n%s", bottom)
 	}
 
-	m = afterUpdate(t, m, tea.KeyPressMsg{Code: 'a', Text: "a"})
-	if page := plainText(m.renderScreen()); !strings.Contains(page, "a then") || !strings.Contains(page, "up a page") {
+	m = afterUpdate(t, m, tea.KeyPressMsg{Code: ',', Text: ","})
+	if page := plainText(m.renderScreen()); !strings.Contains(page, ", then") || !strings.Contains(page, "up a page") {
 		t.Errorf("the chord key did not open its page:\n%s", page)
 	}
 

@@ -14,7 +14,7 @@ import (
 	"github.com/kyleking/gh-repo-dashboard/internal/tasks"
 )
 
-const shellKey = "S"
+const shellKey = "!"
 
 // handoffTarget is the one row a hand-off runs for. An empty field is a value
 // the row does not have, so a template needing it is not offered.

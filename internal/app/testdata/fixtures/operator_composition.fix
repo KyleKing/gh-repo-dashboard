@@ -1,6 +1,6 @@
 doc: Compose operators with text objects
 given standard
-when keys ! f d r
+when keys , f d r
 then view = run
 then task = fetch (dirty)
 then total = 2

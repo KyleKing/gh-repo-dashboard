@@ -30,11 +30,7 @@ const (
 	actionOpenDetail   = "open-detail"
 	actionOpenURL      = "open-url"
 	actionSwitchBranch = "switch-branch"
-	actionPushBranch   = "push-branch"
-	actionCreatePR     = "create-pr"
-	actionMergePR      = "merge-pr"
 	actionCheckoutPR   = "checkout-pr"
-	actionCopyBranch   = "copy-branch"
 	actionLeft         = "left"
 	actionRight        = "right"
 	actionRepeatCmd    = "repeat"
@@ -72,12 +68,11 @@ func toolBindings() []keys.Binding {
 		b(actionDetail, "show or hide the detail of the repo under the cursor", "v"),
 		b(actionPeers, "parallel checkouts", "]"),
 		b(actionOpenDetail, "open the selected item full screen", "O"),
-		b(actionCheckoutPR, "check the PR branch out here", "g"),
+		b(actionCheckoutPR, "check the PR branch out here", "C"),
 		b(actionSwitchBranch, "switch branch", "c"),
-		b(actionPushBranch, "push (--follow-tags)", "p"),
-		b(actionCreatePR, "new PR", "N"),
-		b(actionMergePR, "squash-merge PR", "M"),
-		b(actionCopyBranch, "copy branch name", "y"),
+		b(keys.ActionPublish, "publish: p push (--follow-tags), n new PR, m squash-merge", publishKey),
+		b(keys.ActionYank, "yank the branch name, path, or number", yankKey),
+		b(keys.ActionShell, "shell in the repo", "!"),
 		b(actionOpenURL, "open URL", "o"),
 		b(actionRepeatCmd, "repeat :command", "@"),
 	}
@@ -138,12 +133,10 @@ type KeyMap struct {
 	OpenDetail   key.Binding
 	CheckoutPR   key.Binding
 	SwitchBranch key.Binding
-	PushBranch   key.Binding
-	CreatePR     key.Binding
-	MergePR      key.Binding
 
-	CopyBranch key.Binding
-	OpenURL    key.Binding
+	Publish key.Binding
+	Yank    key.Binding
+	OpenURL key.Binding
 
 	Repeat key.Binding
 }
@@ -174,10 +167,8 @@ func DefaultKeyMap() KeyMap {
 		OpenDetail:   bind(actionOpenDetail),
 		CheckoutPR:   bind(actionCheckoutPR),
 		SwitchBranch: bind(actionSwitchBranch),
-		PushBranch:   bind(actionPushBranch),
-		CreatePR:     bind(actionCreatePR),
-		MergePR:      bind(actionMergePR),
-		CopyBranch:   bind(actionCopyBranch),
+		Publish:      bind(keys.ActionPublish),
+		Yank:         bind(keys.ActionYank),
 		OpenURL:      bind(actionOpenURL),
 		Repeat:       bind(actionRepeatCmd),
 	}
@@ -200,7 +191,7 @@ func (k KeyMap) FullHelp() [][]key.Binding {
 		{k.Up, k.Down, k.Top, k.Bottom},
 		{k.Enter, k.Back, k.OpenDetail},
 		{k.Filter, k.Sort, k.Search, k.Command, k.Repeat, k.Detail},
-		{k.SwitchBranch, k.PushBranch, k.CreatePR, k.MergePR},
+		{k.SwitchBranch, k.Publish, k.Yank},
 		{k.Refresh},
 		{k.Help, k.Quit},
 	}
@@ -219,6 +210,15 @@ func movedKeys() []movedKey {
 		{ctxRepoList, "m", "space", "check"},
 		{ctxRepoList, "x", "space", "check"},
 		{ctxRepoDetail, "space", ";", "find"},
+		{ctxRepoList, "a", actionLeader, "actions"},
+		{ctxRepoDetail, "a", actionLeader, "actions"},
+		{ctxRepoList, "S", shellKey, "shell"},
+		{ctxRepoDetail, "S", shellKey, "shell"},
+		{ctxBranchDetail, "p", publishKey + " p", "push"},
+		{ctxBranchDetail, "N", publishKey + " n", "new PR"},
+		{ctxBranchDetail, "M", publishKey + " m", "squash-merge"},
+		{ctxBranchDetail, "g", "C", "check out"},
+		{ctxBranchDetail, "y", yankKey, "yank"},
 	}
 }
 

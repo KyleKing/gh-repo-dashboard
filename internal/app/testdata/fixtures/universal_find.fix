@@ -7,11 +7,11 @@ then find = dirty
 then matches = repo:dirty repo:dirty-pr
 when keys tab
 then view = find
-when keys a
+when keys ,
 then view = find
 when keys s
 then selected = dirty dirty-pr
-when keys ! f s r
+when keys , f
 then view = run
-then task = fetch (marked)
+then task = fetch (2 marked)
 then total = 2

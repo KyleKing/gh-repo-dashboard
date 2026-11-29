@@ -160,9 +160,13 @@ func Keymap() keyusage.Keymap {
 			k.Find, k.Refresh, k.OpenDetail), []keyusage.Binding{
 			{Keys: []string{shellKey}, What: "shell in the repo"},
 			{Keys: []string{actionLeader}, What: "verbs for the panel", Kids: panelVerbs()},
+			{Keys: []string{yankKey}, What: "yank"},
+			{Keys: []string{publishKey}, What: "publish", Kids: publishKeys()},
 		}, panelJumps()),
-		ctxBranchDetail: bindings(k.Quit, k.Help, k.Back, k.Refresh, k.CopyBranch, k.SwitchBranch, k.PushBranch,
-			k.CreatePR, k.OpenURL, k.MergePR),
+		ctxBranchDetail: slices.Concat(bindings(k.Quit, k.Help, k.Back, k.Refresh, k.Yank, k.SwitchBranch,
+			k.CheckoutPR, k.OpenURL), []keyusage.Binding{
+			{Keys: []string{publishKey}, What: "publish", Kids: publishKeys()},
+		}),
 		ctxHelp:        slices.Concat(nav, bindings(k.Quit, k.Help, k.Back), helpPages()),
 		ctxFilter:      append(bindings(k.Quit, k.Back), filterKeys()...),
 		ctxSort:        append(bindings(k.Quit, k.Back), sortKeys()...),
@@ -201,11 +205,19 @@ func verbs(actions []panelAction) []keyusage.Binding {
 	return out
 }
 
+func publishKeys() []keyusage.Binding {
+	return []keyusage.Binding{
+		{Keys: []string{"p"}, What: "push"},
+		{Keys: []string{"n"}, What: "new PR"},
+		{Keys: []string{"m"}, What: "squash-merge"},
+	}
+}
+
 func panelVerbs() []keyusage.Binding {
 	var out []keyusage.Binding
 
 	for _, id := range panelOrder {
-		for _, v := range verbs(panelActionsFor(id)) {
+		for _, v := range verbs(plainActions(panelActionsFor(id))) {
 			if !slices.ContainsFunc(out, func(b keyusage.Binding) bool { return b.Keys[0] == v.Keys[0] }) {
 				out = append(out, v)
 			}
@@ -224,7 +236,7 @@ func panelJumps() []keyusage.Binding {
 	return out
 }
 
-// listGrammar is the mark keys, the verb menu, and the operator-then-object sentence.
+// listGrammar is the check keys and the verb menu, whose batch verbs take a text object.
 func listGrammar() []keyusage.Binding {
 	objects := map[string]*keyusage.Binding{}
 
@@ -240,19 +252,17 @@ func listGrammar() []keyusage.Binding {
 		objects[first].Kids = append(objects[first].Kids, keyusage.Binding{Keys: []string{rest}, What: obj.Name})
 	}
 
-	ops := make([]keyusage.Binding, 0, len(operators()))
-	for _, op := range operators() {
-		kids := slices.Concat(
-			[]keyusage.Binding{{Keys: []string{strings.ToLower(op.Key)}, What: "the whole filtered set"}},
+	menu := verbs(listActions(false))
+	for i := range menu {
+		menu[i].Kids = slices.Concat(
+			[]keyusage.Binding{{Keys: []string{menu[i].Keys[0]}, What: "the whole filtered set"}},
 			cloneBindings(seconds))
-		ops = append(ops, keyusage.Binding{Keys: []string{op.Key}, What: op.Task, Kids: kids})
 	}
 
 	return []keyusage.Binding{
 		{Keys: []string{markToggleKey}, What: "mark the row"},
 		{Keys: []string{visualKey}, What: "visual range"},
-		{Keys: []string{actionLeader}, What: "verbs", Kids: verbs(listActions(false))},
-		{Keys: []string{operatorLeader}, What: "operator", Kids: ops},
+		{Keys: []string{actionLeader}, What: "verbs", Kids: menu},
 	}
 }
 

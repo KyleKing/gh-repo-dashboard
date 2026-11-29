@@ -175,14 +175,14 @@ func objectHints() []keyhint.Hint {
 	return append(hints, keyhint.Hint{What: "the verb's own key again takes the whole filtered set"})
 }
 
-func operatorHints() []keyhint.Hint {
+// batchVerbHints are the menu's batch verbs, each waiting for a text object.
+func batchVerbHints() []keyhint.Hint {
 	objects := objectHints()
+	actions := listActions(false)
 
-	hints := make([]keyhint.Hint, 0, len(operators()))
-	for _, op := range operators() {
-		hints = append(hints, keyhint.Hint{
-			Key: strings.ToLower(op.Key), What: op.Task, Kids: objects,
-		})
+	hints := make([]keyhint.Hint, 0, len(actions))
+	for _, a := range actions {
+		hints = append(hints, keyhint.Hint{Key: a.key, What: a.name, Kids: objects})
 	}
 
 	return hints
@@ -202,7 +202,7 @@ func panelVerbHints() []keyhint.Hint {
 
 	for _, id := range panelOrder {
 		hints = append(hints, keyhint.Hint{What: panelTitles[id], Head: true})
-		hints = append(hints, actionHints(panelActionsFor(id))...)
+		hints = append(hints, actionHints(plainActions(panelActionsFor(id)))...)
 	}
 
 	return hints
@@ -228,13 +228,8 @@ func listHelpTree() []keyhint.Hint {
 		{What: "doing", Head: true},
 		{Key: "v", What: "read the repo under the cursor in full"},
 		{
-			Key: actionLeader, What: "verbs for the marked rows, or for the fleet when none are marked",
-			Kids: actionHints(listActions(false)),
-		},
-		{
-			Key:  operatorLeader,
-			What: "a batch task (F fetch, P prune, C cleanup, R refresh PRs), then which repos to run it on",
-			Kids: operatorHints(),
+			Key: actionLeader, What: "verbs for the checked rows, or for the fleet when none are checked",
+			Kids: batchVerbHints(),
 		},
 		{Key: shellKey, What: "a shell in the repo under the cursor, back here on exit"},
 		{Key: tabKeyTasks + "/" + keyTab, What: "the Tasks tab, on the task due for this repo"},
@@ -273,6 +268,8 @@ func detailHelpTree() []keyhint.Hint {
 		{What: "doing", Head: true},
 		{Key: shellKey, What: "a shell in the selected item's repo, back here on exit"},
 		{Key: actionLeader, What: "verbs for the focused panel's selection", Kids: panelVerbHints()},
+		{Key: yankKey, What: "copy the selection's path, name, number, or URL"},
+		{Key: publishKey, What: "send the selection off the machine: p push, n new PR, m squash-merge, each asks first"},
 		{Key: "r", What: legendRefresh},
 		{What: "general", Head: true},
 		{Key: "?", What: legendHelp},
@@ -281,12 +278,13 @@ func detailHelpTree() []keyhint.Hint {
 
 func branchHelpTree() []keyhint.Hint {
 	return []keyhint.Hint{
-		{Key: "y", What: "copy the branch name"},
+		{Key: yankKey, What: "copy the branch name"},
 		{Key: "c", What: "switch to it"},
-		{Key: "p", What: "push it with its tags"},
-		{Key: "N", What: "open a PR for it"},
+		{Key: "C", What: "check its PR branch out here"},
+		{Key: publishKey + " p", What: "push it with its tags"},
+		{Key: publishKey + " n", What: "open a PR for it"},
+		{Key: publishKey + " m", What: "squash-merge its PR and delete the branch"},
 		{Key: "o", What: "open its PR in the browser"},
-		{Key: "M", What: "squash-merge its PR and delete the branch"},
 		{Key: "r", What: legendRefresh},
 		{Key: keyEsc + "/q", What: "back to the repo"},
 		{Key: "?", What: legendHelp},
