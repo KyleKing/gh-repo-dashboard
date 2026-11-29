@@ -1,6 +1,12 @@
 package app
 
-import "charm.land/bubbles/v2/key"
+import (
+	"slices"
+	"strings"
+
+	"charm.land/bubbles/v2/key"
+	"github.com/kyleking/aragonite/tui/keys"
+)
 
 // Key name strings shared across key bindings, key handling, footers, and fixture tests.
 const (
@@ -11,6 +17,97 @@ const (
 	keyCtrlC       = "ctrl+c"
 	keyDown        = "down"
 )
+
+// Actions the app adds to aragonite's shared vocabulary. Shared ones keep
+// aragonite's names, so a rebind means the same thing in every tool.
+const (
+	actionEnter        = "enter"
+	actionFind         = "find"
+	actionFilterPanel  = "filter-panel"
+	actionSortPanel    = "sort-panel"
+	actionDetail       = "detail"
+	actionPeers        = "peers"
+	actionOpenDetail   = "open-detail"
+	actionOpenURL      = "open-url"
+	actionSwitchBranch = "switch-branch"
+	actionPushBranch   = "push-branch"
+	actionCreatePR     = "create-pr"
+	actionMergePR      = "merge-pr"
+	actionCheckoutPR   = "checkout-pr"
+	actionCopyBranch   = "copy-branch"
+	actionLeft         = "left"
+	actionRight        = "right"
+	actionRepeatCmd    = "repeat"
+)
+
+// toolBindings is every key the app dispatches on, as aragonite's binding
+// table, so TestKeymap_AgreesWithShared can hold it against the family's.
+// KeyMap derives its bubbles bindings from it, one action at a time.
+func toolBindings() []keys.Binding {
+	b := func(action, what string, seqs ...string) keys.Binding {
+		return keys.Binding{Action: action, Keys: seqs, What: what}
+	}
+
+	return []keys.Binding{
+		b(keys.ActionQuit, nameQuit, "q"),
+		b(keys.ActionCancel, "cancel, else quit", keyCtrlC),
+		b(keys.ActionHelp, nameHelp, "?"),
+		b(keys.ActionLineUp, "up", "k", "up"),
+		b(keys.ActionLineDown, "down", "j", "down"),
+		b(actionLeft, "left", "h", "left"),
+		b(actionRight, "right", "l", "right"),
+		b(keys.ActionTop, "top", "g g", "home"),
+		b(keys.ActionBottom, "bottom", "G", "end"),
+		b(actionEnter, nameSelect, keyEnter, "space"),
+		b(actionFind, "find", ";", "space"),
+		b(keys.ActionBack, "back", keyEsc, "backspace"),
+		b(keys.ActionSwitchPane, "next tab", keyTab),
+		b(keys.ActionPalette, "command", ":"),
+		b(keys.ActionReload, nameRefresh, "r", "ctrl+r"),
+		b(actionFilterPanel, nameFilter, "f"),
+		b(actionSortPanel, nameSort, "s"),
+		b(keys.ActionSearch, "search", "/"),
+		b(actionDetail, "show or hide the detail of the repo under the cursor", "v"),
+		b(actionPeers, "parallel checkouts", "]"),
+		b(actionOpenDetail, "open the selected item full screen", "O"),
+		b(actionCheckoutPR, "check the PR branch out here", "g"),
+		b(actionSwitchBranch, "switch branch", "c"),
+		b(actionPushBranch, "push (--follow-tags)", "p"),
+		b(actionCreatePR, "new PR", "N"),
+		b(actionMergePR, "squash-merge PR", "M"),
+		b(actionCopyBranch, "copy branch name", "y"),
+		b(actionOpenURL, "open URL", "o"),
+		b(actionRepeatCmd, "repeat :command", "@"),
+	}
+}
+
+// bind derives the bubbles binding for actions from the table: the
+// single-key sequences press it, and the first action's first key labels it.
+func bind(actions ...string) key.Binding {
+	var (
+		pressed []string
+		label   string
+		what    string
+	)
+
+	for _, action := range actions {
+		i := slices.IndexFunc(toolBindings(), func(b keys.Binding) bool { return b.Action == action })
+		if i < 0 {
+			panic("keymap: no binding for " + action)
+		}
+
+		b := toolBindings()[i]
+		if label == "" {
+			label, what = b.Label(), b.What
+		}
+
+		pressed = append(pressed, slices.DeleteFunc(slices.Clone(b.Keys), func(seq string) bool {
+			return strings.Contains(seq, " ")
+		})...)
+	}
+
+	return key.NewBinding(key.WithKeys(pressed...), key.WithHelp(label, what))
+}
 
 // KeyMap holds the key bindings used across the TUI.
 type KeyMap struct {
@@ -32,15 +129,9 @@ type KeyMap struct {
 	Filter    key.Binding
 	Sort      key.Binding
 	Search    key.Binding
-	Reverse   key.Binding
 	TopPrefix key.Binding
 	Detail    key.Binding
 	Peers     key.Binding
-
-	FetchAll      key.Binding
-	PruneRemote   key.Binding
-	CleanupMerged key.Binding
-	RefreshPRs    key.Binding
 
 	OpenDetail   key.Binding
 	CheckoutPR   key.Binding
@@ -49,172 +140,51 @@ type KeyMap struct {
 	CreatePR     key.Binding
 	MergePR      key.Binding
 
-	CopyBranch   key.Binding
-	CopyURL      key.Binding
-	CopyPRNumber key.Binding
-	OpenURL      key.Binding
+	CopyBranch key.Binding
+	OpenURL    key.Binding
 
 	Repeat key.Binding
 }
 
 // DefaultKeyMap returns the built-in key bindings.
 func DefaultKeyMap() KeyMap {
-	km := navigationKeyMap()
-	km.FetchAll = key.NewBinding(
-		key.WithKeys("F"),
-		key.WithHelp("F+obj", "fetch"),
-	)
-	km.PruneRemote = key.NewBinding(
-		key.WithKeys("P"),
-		key.WithHelp("P+obj", "prune"),
-	)
-	km.CleanupMerged = key.NewBinding(
-		key.WithKeys("C"),
-		key.WithHelp("C+obj", "cleanup"),
-	)
-	km.OpenDetail = key.NewBinding(
-		key.WithKeys("O"),
-		key.WithHelp("O", "open the selected item full screen"),
-	)
-	km.CheckoutPR = key.NewBinding(
-		key.WithKeys("g"),
-		key.WithHelp("g", "check the PR branch out here"),
-	)
-	km.RefreshPRs = key.NewBinding(
-		key.WithKeys("R"),
-		key.WithHelp("R", "refresh PR data"),
-	)
-	km.SwitchBranch = key.NewBinding(
-		key.WithKeys("c"),
-		key.WithHelp("c", "switch branch"),
-	)
-	km.PushBranch = key.NewBinding(
-		key.WithKeys("p"),
-		key.WithHelp("p", "push (--follow-tags)"),
-	)
-	km.CreatePR = key.NewBinding(
-		key.WithKeys("N"),
-		key.WithHelp("N", "new PR"),
-	)
-	km.MergePR = key.NewBinding(
-		key.WithKeys("M"),
-		key.WithHelp("M", "squash-merge PR"),
-	)
-	km.CopyBranch = key.NewBinding(
-		key.WithKeys("y"),
-		key.WithHelp("y", "copy branch name"),
-	)
-	km.CopyURL = key.NewBinding(
-		key.WithKeys("u"),
-		key.WithHelp("u", "copy URL"),
-	)
-	km.CopyPRNumber = key.NewBinding(
-		key.WithKeys("n"),
-		key.WithHelp("n", "copy PR number"),
-	)
-	km.OpenURL = key.NewBinding(
-		key.WithKeys("o"),
-		key.WithHelp("o", "open URL"),
-	)
-	km.Repeat = key.NewBinding(
-		key.WithKeys("@"),
-		key.WithHelp("@:", "repeat :command"),
-	)
-	km.Peers = key.NewBinding(
-		key.WithKeys("]"),
-		key.WithHelp("]", "parallel checkouts"),
-	)
-
-	return km
+	return KeyMap{
+		Quit:         bind(keys.ActionQuit, keys.ActionCancel),
+		Help:         bind(keys.ActionHelp),
+		Up:           bind(keys.ActionLineUp),
+		Down:         bind(keys.ActionLineDown),
+		Left:         bind(actionLeft),
+		Right:        bind(actionRight),
+		Top:          key.NewBinding(key.WithKeys("home"), key.WithHelp("gg", "top")),
+		TopPrefix:    key.NewBinding(key.WithKeys("g"), key.WithHelp("gg", "top")),
+		Bottom:       bind(keys.ActionBottom),
+		Enter:        bind(actionEnter),
+		Find:         bind(actionFind),
+		Back:         withKeys(bind(keys.ActionBack), "q"),
+		Tab:          bind(keys.ActionSwitchPane),
+		Command:      bind(keys.ActionPalette),
+		Refresh:      bind(keys.ActionReload),
+		Filter:       bind(actionFilterPanel),
+		Sort:         bind(actionSortPanel),
+		Search:       bind(keys.ActionSearch),
+		Detail:       bind(actionDetail),
+		Peers:        bind(actionPeers),
+		OpenDetail:   bind(actionOpenDetail),
+		CheckoutPR:   bind(actionCheckoutPR),
+		SwitchBranch: bind(actionSwitchBranch),
+		PushBranch:   bind(actionPushBranch),
+		CreatePR:     bind(actionCreatePR),
+		MergePR:      bind(actionMergePR),
+		CopyBranch:   bind(actionCopyBranch),
+		OpenURL:      bind(actionOpenURL),
+		Repeat:       bind(actionRepeatCmd),
+	}
 }
 
-// navigationKeyMap builds the movement, mode-switching, and command-line bindings;
-// DefaultKeyMap layers the batch-operation and clipboard/PR bindings on top.
-func navigationKeyMap() KeyMap {
-	return KeyMap{
-		Quit: key.NewBinding(
-			key.WithKeys("q", "ctrl+c"),
-			key.WithHelp("q", nameQuit),
-		),
-		Help: key.NewBinding(
-			key.WithKeys("?"),
-			key.WithHelp("?", nameHelp),
-		),
-		Up: key.NewBinding(
-			key.WithKeys("k", "up"),
-			key.WithHelp("k/↑", "up"),
-		),
-		Down: key.NewBinding(
-			key.WithKeys("j", "down"),
-			key.WithHelp("j/↓", "down"),
-		),
-		Left: key.NewBinding(
-			key.WithKeys("h", "left"),
-			key.WithHelp("h/←", "left"),
-		),
-		Right: key.NewBinding(
-			key.WithKeys("l", "right"),
-			key.WithHelp("l/→", "right"),
-		),
-		Top: key.NewBinding(
-			key.WithKeys("home"),
-			key.WithHelp("gg", "top"),
-		),
-		TopPrefix: key.NewBinding(
-			key.WithKeys("g"),
-			key.WithHelp("gg", "top"),
-		),
-		Bottom: key.NewBinding(
-			key.WithKeys("G", "end"),
-			key.WithHelp("G", "bottom"),
-		),
-		Enter: key.NewBinding(
-			key.WithKeys(keyEnter, "space"),
-			key.WithHelp(keyEnter, nameSelect),
-		),
-		// The fleet list already spends space on selection, so ";" opens the
-		// palette there and space opens it in the focused view.
-		Find: key.NewBinding(
-			key.WithKeys(";", "space"),
-			key.WithHelp(";", "find"),
-		),
-		Back: key.NewBinding(
-			key.WithKeys(keyEsc, "backspace", "q"),
-			key.WithHelp(keyEsc+"/q", "back"),
-		),
-		Tab: key.NewBinding(
-			key.WithKeys(keyTab),
-			key.WithHelp(keyTab, "next tab"),
-		),
-		Command: key.NewBinding(
-			key.WithKeys(":"),
-			key.WithHelp(":", "command"),
-		),
-		Refresh: key.NewBinding(
-			key.WithKeys("r", "ctrl+r"),
-			key.WithHelp("r/ctrl+r", nameRefresh),
-		),
-		Filter: key.NewBinding(
-			key.WithKeys("f"),
-			key.WithHelp("f", nameFilter),
-		),
-		Sort: key.NewBinding(
-			key.WithKeys("s"),
-			key.WithHelp("s", nameSort),
-		),
-		Search: key.NewBinding(
-			key.WithKeys("/"),
-			key.WithHelp("/", "search"),
-		),
-		Reverse: key.NewBinding(
-			key.WithKeys("R"),
-			key.WithHelp("R", "reverse"),
-		),
-		Detail: key.NewBinding(
-			key.WithKeys("v"),
-			key.WithHelp("v", "show or hide the detail of the repo under the cursor"),
-		),
-	}
+// withKeys adds presses to a binding without relabeling it. Back takes q because
+// q closes whatever is open and quits only at the root.
+func withKeys(b key.Binding, extra ...string) key.Binding {
+	return key.NewBinding(key.WithKeys(append(b.Keys(), extra...)...), key.WithHelp(keyEsc+"/q", b.Help().Desc))
 }
 
 // ShortHelp implements help.KeyMap.
@@ -229,7 +199,7 @@ func (k KeyMap) FullHelp() [][]key.Binding {
 		{k.Enter, k.Back, k.OpenDetail},
 		{k.Filter, k.Sort, k.Search, k.Command, k.Repeat, k.Detail},
 		{k.SwitchBranch, k.PushBranch, k.CreatePR, k.MergePR},
-		{k.Refresh, k.FetchAll, k.PruneRemote, k.CleanupMerged},
+		{k.Refresh},
 		{k.Help, k.Quit},
 	}
 }
