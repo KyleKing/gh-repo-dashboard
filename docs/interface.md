@@ -16,7 +16,7 @@ start.
 | `f` / `s` | Filter and sort panels, floating at the bottom right |
 | `:` | Command mode |
 | `r` | Refresh, clearing caches |
-| `m` / `V` | Mark the row under the cursor / open a line-wise range motions extend |
+| `space` / `V` | Check (mark) the row under the cursor / open a line-wise range motions extend |
 | `a` | Verbs for what is marked, or for whatever the current view has selected |
 | `!` | Batch operator, then a text object |
 | `T` / `R` / `tab` | Switch to the Tasks tab, back to Repos, or to the other tab |
@@ -24,8 +24,8 @@ start.
 | `q` | Quit from the list or the Tasks tab, and go back or close elsewhere |
 
 Batch operations use a vim-style operator plus a text object, so `!f` alone
-waits for a scope. `m` marks rows and `sr` is the text object naming them, so
-`m m m !fsr` fetches three repos you pointed at. See
+waits for a scope. `space` checks rows and `sr` is the text object naming them, so
+`space space space !fsr` fetches three repos you pointed at. See
 [batch operations](./batch-operations.md).
 
 Everything that writes lives behind `a` rather than on a key of its own, which
@@ -80,15 +80,15 @@ one section into the first of the next.
 `esc` hands it back to the sections. `S` opens a shell in the repo (any row, in the list or here)
 and returns to the dashboard on `exit`. `O` opens the selected branch in its own full-screen view.
 
-`space` opens the universal find, scoped to the repo you are in (`;` opens it
-fleet-wide from the list, and `*` widens a repo-scoped query). The find opens with
+`;` opens the universal find, scoped to the repo you are in and fleet-wide from
+the list (`*` widens a repo-scoped query). The find opens with
 focus on its query line, where every key types, including `a`, `g`, and `:`. Type
 `#12` for a pull request number, `b`, `s`, `n`, or `r` plus a space to narrow to
 branches, stashes, notes, or repos, or plain text to search everything. `enter`
 opens the highlighted result where it lives.
 
 `tab`, `down`, or `ctrl-n` moves focus into the results, where letters are
-commands: `j`/`k` move, `m` marks a row, `tab` returns to the query line, and `a` offers verbs for the
+commands: `j`/`k` move, `space` checks a row, `tab` returns to the query line, and `a` offers verbs for the
 marked set (or every match), including committing its repos to the marked-repos
 text object so batch operators compose with the find. `/` or `i` returns to the
 query line, and `?` shows this legend. `q` closes the find from the results, and `ctrl-c` quits from either focus.

@@ -52,7 +52,7 @@ unreachable. This is the floor, not the answer.
 bracket notation), `!` stays the operator prefix it already is. Cheap, mnemonic, and
 it stops one key meaning two things. Says nothing about selection.
 
-**Add Visual mode and let operators take a selection.** `m` (originally `x`) toggles the
+**Add Visual mode and let operators take a selection.** `space` (originally `x`, then `m`) toggles the
 row under the cursor, `V` enters a line-wise mode where motions extend the marks, and
 any operator run with marks live acts on them instead of prompting for a text object.
 `sr` stops being unreachable. The verb menu becomes the discoverable front door to
@@ -85,7 +85,7 @@ without a second indicator:
 The menu's batch verbs act on the marks when there are marks, and ask for a text
 object when there are none, which is the discoverable path. The `!` grammar always
 asks for its object, because `sr` already names the marked repos: consuming them
-before the object would retire a text object rather than fill one. `m` is what
+before the object would retire a text object rather than fill one. `space` is what
 finally fills `sr`, so `!fsr` became a sentence the keyboard can say.
 
 ## What broke
@@ -108,17 +108,17 @@ title, and the `sr` object's own name. `:select` keeps its name as a command ver
 
 ## What the build settled
 
-**`m` for the toggle.** It began as `x`, and moved to `m` once the family of
-terminal tools agreed that `x` removes or dismisses the thing under the cursor and
-never marks it, and that `space` stays free as the leader. `m` is the mark key in
-dired and unbound at the top level here.
+**`space` for the toggle.** It began as `x`, moved to `m`, and settled on `space`
+once aragonite's family keymap made `space` the one tick key: a per-item mark drawn in
+the gutter that never writes. This app's tick is the "check" kind. `x` stays the
+family's remove or dismiss and marks nothing.
 
 **Marking steps past the row.** One key held down marks a run, the way ranger and
-lf behave, rather than alternating `m` and `j`.
+lf behave, rather than alternating `space` and `j`.
 
 **The range shows over the marks rather than merging into them.** Leaving visual
 mode restores whatever was marked before it opened, so `V` can never silently eat
-a set built with `m`.
+a set built with `space`.
 
 ## Still open
 

@@ -48,7 +48,7 @@ gh repo-dashboard -depth 2 ~/Developer
 ```
 
 Move with `j` and `k`, press `v` to show the repo under the cursor without
-leaving the list (from 140 columns it is always there), `m` to mark it, `enter` to
+leaving the list (from 140 columns it is always there), `space` to check it, `enter` to
 open it, `T` for the Tasks tab, and `?` for the keymap. It scans the directory you
 launch it from. `scan_paths` in the [config file](./docs/configuration.md) names
 the fleet that `run` and `-cli` cover, and `f` then `f` switches the list to it,
@@ -56,7 +56,7 @@ limited to repos you committed to recently.
 
 Run it inside a repository and it opens that repo directly, listing each branch
 with its pull request, CI checks, and which sibling checkout or worktree
-currently holds it. `m` marks rows, `V` opens a range, and `a` offers the verbs
+currently holds it. `space` checks rows, `V` opens a range, and `a` offers the verbs
 for whatever is marked: switch branch, push with `--follow-tags`, open a pull
 request, squash-merge one, apply a stash, or open a notes file in `$EDITOR`.
 Anything that reaches the remote or destroys work asks for confirmation first.

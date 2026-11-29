@@ -58,11 +58,13 @@ func toolBindings() []keys.Binding {
 		b(actionRight, "right", "l", "right"),
 		b(keys.ActionTop, "top", "g g", "home"),
 		b(keys.ActionBottom, "bottom", "G", "end"),
-		b(actionEnter, nameSelect, keyEnter, "space"),
-		b(actionFind, "find", ";", "space"),
+		b(actionEnter, nameSelect, keyEnter),
+		b(actionFind, "find", ";"),
 		b(keys.ActionBack, "back", keyEsc, "backspace"),
 		b(keys.ActionSwitchPane, "next tab", keyTab),
 		b(keys.ActionPalette, "command", ":"),
+		keys.Tick(keys.TickCheck),
+		b(keys.ActionVisual, "range of rows", "V"),
 		b(keys.ActionReload, nameRefresh, "r", "ctrl+r"),
 		b(actionFilterPanel, nameFilter, "f"),
 		b(actionSortPanel, nameSort, "s"),
@@ -202,4 +204,31 @@ func (k KeyMap) FullHelp() [][]key.Binding {
 		{k.Refresh},
 		{k.Help, k.Quit},
 	}
+}
+
+// movedKey is a key whose job moved. For one release a press says where it
+// went and does nothing else.
+type movedKey struct {
+	ctx, key, to, what string
+}
+
+// movedKeys lists them. Delete an entry and the key is unbound, and where it
+// is reserved it stays so.
+func movedKeys() []movedKey {
+	return []movedKey{
+		{ctxRepoList, "m", "space", "check"},
+		{ctxRepoList, "x", "space", "check"},
+		{ctxRepoDetail, "space", ";", "find"},
+	}
+}
+
+// movedNotice is the sentence a press of pressed shows in ctx, if its job moved.
+func movedNotice(ctx, pressed string) (string, bool) {
+	for _, mv := range movedKeys() {
+		if mv.ctx == ctx && mv.key == pressed {
+			return mv.key + " moved to " + mv.to + " (" + mv.what + ")", true
+		}
+	}
+
+	return "", false
 }

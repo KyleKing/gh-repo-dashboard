@@ -2,6 +2,7 @@
 package app
 
 import (
+	"strings"
 	"testing"
 
 	tea "charm.land/bubbletea/v2"
@@ -635,5 +636,59 @@ func TestQQuitsOnlyFromATopLevelView(t *testing.T) {
 
 	if _, cmd := newListModel(testRepo1Path).Update(keyPress('q')); cmd == nil {
 		t.Error("q on the repo list should quit")
+	}
+}
+
+func modelInContext(t *testing.T, ctx string) Model {
+	t.Helper()
+
+	switch ctx {
+	case ctxRepoDetail:
+		return focusedModel(120, 30)
+	case ctxBranchDetail:
+		m := focusedModel(120, 30)
+		m.viewMode = ViewModeBranchDetail
+
+		return m
+	case ctxSort:
+		m := newListModel(testRepo1Path)
+		m.viewMode = ViewModeSort
+
+		return m
+	}
+
+	return newListModel(testRepo1Path)
+}
+
+func TestMovedKeysSayWhereTheyWent(t *testing.T) {
+	t.Parallel()
+
+	for _, mv := range movedKeys() {
+		t.Run(mv.ctx+" "+mv.key, func(t *testing.T) {
+			t.Parallel()
+
+			m := modelInContext(t, mv.ctx)
+			press := tea.KeyPressMsg{Code: []rune(mv.key)[0], Text: mv.key}
+			switch mv.key {
+			case "space":
+				press = keyPress(' ')
+			case "ctrl+r":
+				press = tea.KeyPressMsg{Code: 'r', Mod: tea.ModCtrl}
+			}
+
+			next, cmd := m.Update(press)
+			if got := mustModel(t, next); got.viewMode != m.viewMode || len(got.markedPaths()) != 0 {
+				t.Fatalf("%s changed the view or marked a row", mv.key)
+			}
+
+			if cmd == nil {
+				t.Fatalf("%s in %s answered nothing", mv.key, mv.ctx)
+			}
+
+			status, ok := cmd().(StatusMsg)
+			if !ok || !strings.Contains(status.Message, mv.key+" moved to "+mv.to) {
+				t.Errorf("%s answered %#v, want a notice naming %s", mv.key, status, mv.to)
+			}
+		})
 	}
 }

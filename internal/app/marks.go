@@ -18,7 +18,7 @@ import (
 // markToggleKey marks or unmarks the row under the cursor, and visualKey
 // starts the line-wise range that motions extend.
 const (
-	markToggleKey = "m"
+	markToggleKey = "space"
 	visualKey     = "V"
 )
 

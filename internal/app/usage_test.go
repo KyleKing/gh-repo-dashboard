@@ -20,7 +20,7 @@ func TestKeyUsageLogsCommandKeysPerContextAndNeverTypedText(t *testing.T) {
 		{Code: tea.KeyEscape},
 		keyPress('/'), keyPress('x'), keyPress('a'), keyPress('x'),
 		{Code: tea.KeyEscape},
-		keyPress('m'),
+		keyPress(' '),
 	} {
 		next, _ := m.Update(k)
 		m = mustModel(t, next)
@@ -43,7 +43,7 @@ func TestKeyUsageLogsCommandKeysPerContextAndNeverTypedText(t *testing.T) {
 		{ctxFilter, "*", 1},
 		{ctxRepoList, "/", 1},
 		{ctxRepoList, "a", 0},
-		{ctxRepoList, "m", 1},
+		{ctxRepoList, "space", 1},
 	} {
 		if got := u.Stat(want.ctx, want.path).Count; got != want.count {
 			t.Errorf("%s %q logged %d times, want %d", want.ctx, want.path, got, want.count)

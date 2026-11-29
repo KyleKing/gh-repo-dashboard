@@ -1046,7 +1046,7 @@ func (m Model) panelHints(_ []panelContent) []keyhint.Hint {
 	hints := []keyhint.Hint{
 		{Key: keyNavPair, What: navDesc, Priority: panelHintPriority - navHintStep},
 		{Key: keyEsc, What: backDesc, Priority: panelHintPriority - navHintStep*3},
-		{Key: "space", What: nameFind, Priority: panelHintPriority - navHintStep*2},
+		{Key: ";", What: nameFind, Priority: panelHintPriority - navHintStep*2},
 	}
 
 	if !m.detailFocused {

@@ -15,7 +15,7 @@ import (
 func TestMarkFillsTheSelectedTextObject(t *testing.T) {
 	t.Parallel()
 
-	marked, _ := pressKeys(t, operatorModel(), "mm")
+	marked, _ := pressKeys(t, operatorModel(), "  ")
 	if got := len(marked.markedPaths()); got != 2 {
 		t.Fatalf("expected 2 marked rows, got %d", got)
 	}
@@ -40,12 +40,12 @@ func TestMarkStepsPastTheRowItMarked(t *testing.T) {
 
 	m := operatorModel()
 
-	one, _ := pressKeys(t, m, "m")
+	one, _ := pressKeys(t, m, " ")
 	if one.cursor != 1 {
 		t.Errorf("expected the cursor to step past the marked row, got %d", one.cursor)
 	}
 
-	all, _ := pressKeys(t, m, strings.Repeat("m", len(m.filteredPaths)+2))
+	all, _ := pressKeys(t, m, strings.Repeat(" ", len(m.filteredPaths)+2))
 	if all.cursor != len(m.filteredPaths)-1 {
 		t.Errorf("the cursor should stop at the last row, got %d", all.cursor)
 	}
@@ -62,7 +62,7 @@ func TestVisualRangeShowsOverTheMarksAndLeavesThemIntact(t *testing.T) {
 	t.Parallel()
 
 	// Mark the first row, then open a range further down.
-	marked, _ := pressKeys(t, operatorModel(), "m")
+	marked, _ := pressKeys(t, operatorModel(), " ")
 	first := marked.filteredPaths[0]
 
 	ranged, _ := pressKeys(t, marked, "Vj")
@@ -89,7 +89,7 @@ func TestEscClearsMarksBeforeAnythingElse(t *testing.T) {
 	m := operatorModel()
 	m.detailOpen = true
 
-	marked, _ := pressKeys(t, m, "m")
+	marked, _ := pressKeys(t, m, " ")
 
 	cleared := mustModel(t, mustUpdate(t, &marked, tea.KeyPressMsg{Code: tea.KeyEscape}))
 	if len(cleared.markedPaths()) != 0 {
@@ -111,7 +111,7 @@ func TestActionMenuNamesWhatItActsOn(t *testing.T) {
 		t.Errorf("with nothing marked the menu should name the filtered set, got %q", bare.target)
 	}
 
-	marked, _ := pressKeys(t, operatorModel(), "mm")
+	marked, _ := pressKeys(t, operatorModel(), "  ")
 	if got := marked.actionMenu().target; got != "2 marked" {
 		t.Errorf("expected the menu to name the marks, got %q", got)
 	}

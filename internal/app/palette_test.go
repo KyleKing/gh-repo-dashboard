@@ -162,15 +162,15 @@ func TestFindOpensFromBothViews(t *testing.T) {
 		t.Error("; should open the palette from the fleet list, where space already selects")
 	}
 
-	stillSelects, _ := list.Update(keyPress(' '))
-	if mustModel(t, stillSelects).viewMode == ViewModePalette {
-		t.Error("space must keep selecting in the fleet list")
+	ticked, _ := list.Update(keyPress(' '))
+	if got := mustModel(t, ticked); got.viewMode != ViewModeRepoList || len(got.markedPaths()) != 1 {
+		t.Error("space must check the row in the fleet list, not open the find or the repo")
 	}
 
 	detail := focusedModel(160, 40)
-	fromDetail, _ := detail.Update(keyPress(' '))
+	fromDetail, _ := detail.Update(keyPress(';'))
 	if mustModel(t, fromDetail).viewMode != ViewModePalette {
-		t.Error("space should open the palette in the focused view")
+		t.Error("; should open the palette in the focused view")
 	}
 }
 
@@ -186,7 +186,7 @@ func TestFindScopeLabelMatchesTheReposSearched(t *testing.T) {
 	fleet := open(paletteFleet(), ';')
 	focused := paletteFleet()
 	focused.viewMode, focused.selectedRepo = ViewModeRepoDetail, "/dev/alpha"
-	focused = open(focused, ' ')
+	focused = open(focused, ';')
 
 	tests := []struct {
 		name      string
@@ -258,7 +258,7 @@ func TestPaletteRendersItsMatchesAndFooter(t *testing.T) {
 	}
 
 	rendered = plainText(m.focusPaletteResults().renderScreen())
-	for _, want := range []string{"[a]ct on set", "[m]ark", "[/] edit query"} {
+	for _, want := range []string{"[a]ct on set", "[space] check", "[/] edit query"} {
 		if !strings.Contains(rendered, want) {
 			t.Errorf("the results footer is missing %q:\n%s", want, rendered)
 		}
@@ -312,7 +312,7 @@ func TestPaletteFocusMovesBetweenTheQueryAndTheResults(t *testing.T) {
 		{"down moves in", []tea.KeyPressMsg{down}, "", true, false, 0},
 		{"ctrl-n moves in", []tea.KeyPressMsg{ctrlN}, "", true, false, 0},
 		{"a opens the verbs from the results", []tea.KeyPressMsg{down, keyPress('a')}, "", true, true, 0},
-		{"m marks from the results", []tea.KeyPressMsg{down, keyPress('m'), keyPress('m')}, "", true, false, 2},
+		{"space checks from the results", []tea.KeyPressMsg{down, keyPress(' '), keyPress(' ')}, "", true, false, 2},
 		{"tab returns to the query", []tea.KeyPressMsg{down, tab, keyPress('b')}, "b", false, false, 0},
 		{"slash returns to the query", []tea.KeyPressMsg{down, keyPress('/'), keyPress('a')}, "a", false, false, 0},
 		{"i returns to the query", []tea.KeyPressMsg{down, keyPress('i'), keyPress('b')}, "b", false, false, 0},

@@ -260,6 +260,9 @@ func (m Model) routeKeyMsg(msg tea.KeyMsg) (tea.Model, tea.Cmd) {
 	if newM, cmd, handled := m.routeModalKey(msg); handled {
 		return newM, cmd
 	}
+	if notice, ok := m.movedNotice(msg); ok {
+		return m, statusCmd(notice)
+	}
 	if newM, cmd, handled := m.handleChordKey(msg); handled {
 		return newM, cmd
 	}
@@ -287,6 +290,16 @@ func (m Model) routeKeyMsg(msg tea.KeyMsg) (tea.Model, tea.Cmd) {
 	default:
 		return m.handleKey(msg)
 	}
+}
+
+// movedNotice answers a key whose job moved, unless a menu or an operator is
+// waiting for that key as its next press.
+func (m Model) movedNotice(msg tea.KeyMsg) (string, bool) {
+	if m.panelActions || m.pendingOperator != "" || m.operatorLeaderPending || m.pendingTop || m.pendingRepeat {
+		return "", false
+	}
+
+	return movedNotice(m.keyContext(), msg.String())
 }
 
 // routeModalKey sends a text prompt, help, and the find their keys before the
@@ -1009,7 +1022,7 @@ func (m Model) dismissListLayer() (tea.Model, tea.Cmd) {
 		return m, statusCmd("Filters cleared")
 	}
 
-	return m, nil
+	return m, statusCmd("q quits")
 }
 
 // handleOperatorLeaderKey takes the verb after "!" and parks it waiting for a

@@ -73,7 +73,7 @@ func listKeyHints(detail []keyhint.Hint, marked string) []keyhint.Hint {
 	// The mark hint states the count once there is one, since that count is
 	// what every operator is about to act on and nothing else on screen says
 	// it. With nothing marked it names the key's job instead.
-	mark := keyhint.Hint{Key: markToggleKey, What: "mark", Priority: 2}
+	mark := keyhint.Hint{Key: markToggleKey, What: "check", Priority: 2}
 	if marked != "" {
 		mark = keyhint.Hint{Key: markToggleKey, What: marked, Priority: 12}
 	}
