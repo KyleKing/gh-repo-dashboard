@@ -48,12 +48,12 @@ Wait+Screen /NEEDS YOU/
 Up 2
 
 Down 3
-Type "v"
+Type "K"
 Sleep 1s
 Screenshot docs/images/__NAME__-detail.png
 Sleep 1s
 
-Type "v"
+Type "K"
 Up 3
 Enter
 Wait+Screen /PEERS · 1/
