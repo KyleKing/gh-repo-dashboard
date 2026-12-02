@@ -243,8 +243,8 @@ example, the `DIRTY` filter plus an `api` search yields dirty repos containing "
 - `filters.Predicate[T]` is generic over its subject type, so the same `and`/`or`/`not`/parens parser (`filters.ParsePredicate`) serves any atom map. `filters.RepoAtoms()` is the one in use: `ahead`, `behind`, `clean` = `not dirty`, `dirty`, `has_pr` (any open pull request), `branch_pr` (one on the checked-out branch), `has_stash`, `has_notes`, `git`, plus panel-absent `jj`, `https`, `ssh`, `has_upstream`, `config_override`, `error`, `template_drift`.
 - `:filter <expr>` layers a `RepoAtoms` predicate on top of the panel's filters as an extra AND term; it shows as a chip above the table and as its own row in the `f` panel when set, cleared independently with `x` (the panel's `*` resets everything, filters and predicate alike).
 
-Adding a filter mode: add the const to `models/enums.go`, a filter function in
-`filters/filter.go`, a case in `FilterRepos()`, and tests in `filters/filter_test.go`. A
+Adding a filter mode: add the const to `models/enums.go`, a case in `passesFilter`
+(`filters/filter.go`), and a row in `TestFilterReposMultiEachMode`. A
 boolean criterion doesn't need a panel row to be usable — it can live as a
 `:filter`-only predicate atom in `filters/predicate.go`'s `RepoAtoms()` map
 instead; promote one to the panel only when
