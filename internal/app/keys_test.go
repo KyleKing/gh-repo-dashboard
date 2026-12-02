@@ -282,9 +282,8 @@ func TestDetailCursorMovement(t *testing.T) {
 	}
 }
 
-// A panel with a single row, or none at all, used to swallow j and k and leave
-// the movement keys looking dead; the column now carries the move into the
-// neighboring panel instead.
+// A panel with one row, or none, carries j and k into the neighboring panel
+// rather than swallowing them.
 func TestDetailCursorCrossesPanelsWithNothingToMoveThrough(t *testing.T) {
 	t.Parallel()
 

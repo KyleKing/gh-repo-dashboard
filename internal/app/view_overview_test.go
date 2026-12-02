@@ -11,10 +11,8 @@ import (
 	"github.com/kyleking/gh-repo-dashboard/internal/models"
 )
 
-// TestListWidthFollowsTheWiderRule pins the redesign's geometry: the table
-// stands alone and takes the focused grid's width wherever that is the wider
-// rule, so a terminal that used to carry the preview panel spends the whole of
-// it on columns, and one that never did keeps every cell it had.
+// TestListWidthFollowsTheWiderRule: the table stands alone and takes the
+// focused grid's width wherever that is the wider rule.
 func TestListWidthFollowsTheWiderRule(t *testing.T) {
 	t.Parallel()
 

@@ -259,8 +259,8 @@ func TestPRMapEnterOpensTheRepoBehindTheRow(t *testing.T) {
 
 // TestDetailCacheSurvivesThePRMap pins the interaction between the detail
 // region and the fleet map, which share m.prMap: the region caches a repo's
-// branches and pull requests there so reopening it costs nothing, and the map
-// used to throw that away on both entry and exit.
+// branches and pull requests there so reopening it costs nothing, and entering
+// or leaving the map must keep that cache.
 func TestDetailCacheSurvivesThePRMap(t *testing.T) {
 	t.Parallel()
 	m := mapFleet()

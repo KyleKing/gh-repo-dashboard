@@ -283,8 +283,7 @@ func TestPanelActionMenuRunsAVerbAndClosesOnAnythingElse(t *testing.T) {
 	}
 }
 
-// The menu used to be a footer line, so a target wider than the terminal
-// pushed the verbs off the end of it.
+// A target wider than the terminal must not push the verbs off the menu.
 func TestPanelActionMenuKeepsItsVerbsUnderALongTitle(t *testing.T) {
 	t.Parallel()
 

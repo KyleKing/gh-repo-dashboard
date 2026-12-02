@@ -14,11 +14,9 @@ import (
 	"github.com/kyleking/gh-repo-dashboard/internal/models"
 )
 
-// TestDetailRegion_KeepsTheFrameHeightFixed pins the bug the region used to
-// have: its lines were added to a body that had already been sized, so the
-// footer slid off the bottom whenever the whole repo set fitted on screen. Only
-// one repo of the fleet carries notes, branches, and pull requests, so a frame
-// that sized itself from the selection would fail here.
+// TestDetailRegion_KeepsTheFrameHeightFixed holds the footer on screen when the
+// whole repo set fits. Only one repo carries notes, branches, and pull requests,
+// so a frame that sized itself from the selection would fail here.
 func TestDetailRegion_KeepsTheFrameHeightFixed(t *testing.T) {
 	t.Parallel()
 

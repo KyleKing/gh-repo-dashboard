@@ -644,7 +644,7 @@ func (m Model) branchStyle(s models.RepoSummary) lipgloss.Style {
 
 // branchCell renders the checked-out branch name plus, once the repo's local
 // branch count has loaded, a "+N" for the other branches it holds, so the
-// list's BRANCH column carries the same count a separate BRs column used to.
+// list's BRANCH column carries the branch count too.
 // The name truncates first, reserving room for the suffix, so a long branch
 // name never crowds out the count the way trimming the combined string from
 // the tail would.
