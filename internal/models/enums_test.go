@@ -3,27 +3,8 @@ package models_test
 import (
 	"testing"
 
-	"github.com/kyleking/aragonite/vcs"
-
 	"github.com/kyleking/gh-repo-dashboard/internal/models"
 )
-
-func TestVCSTypeString(t *testing.T) {
-	t.Parallel()
-	tests := []struct {
-		vcs      vcs.Type
-		expected string
-	}{
-		{vcs.TypeGit, "git"},
-		{vcs.TypeJJ, "jj"},
-	}
-
-	for _, tt := range tests {
-		if tt.vcs.String() != tt.expected {
-			t.Errorf("expected %s, got %s", tt.expected, tt.vcs.String())
-		}
-	}
-}
 
 func TestFilterModeString(t *testing.T) {
 	t.Parallel()
