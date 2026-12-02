@@ -418,3 +418,38 @@ func TestOperatorStartsRunOverFilteredRepos(t *testing.T) {
 		t.Error("batch start should return a command")
 	}
 }
+
+func TestResortKeepingCursor(t *testing.T) {
+	t.Parallel()
+
+	tests := []struct {
+		name       string
+		cursor     int
+		wantCursor int
+	}{
+		{"the cursor follows its repo to its new row", 2, 0},
+		{"a cursor on the first row stays there", 0, 0},
+		{"a cursor past the last row clamps to it", 3, 2},
+	}
+
+	for _, tt := range tests {
+		t.Run(tt.name, func(t *testing.T) {
+			t.Parallel()
+
+			m := compactModel(120, 40)
+			m.cursor = tt.cursor
+
+			for i := range m.activeSorts {
+				if m.activeSorts[i].Mode == models.SortModeName {
+					m.activeSorts[i].Direction = models.SortDirectionDesc
+				}
+			}
+
+			m.resortKeepingCursor()
+
+			if m.cursor != tt.wantCursor {
+				t.Errorf("cursor = %d, want %d (rows %v)", m.cursor, tt.wantCursor, m.filteredPaths)
+			}
+		})
+	}
+}

@@ -92,3 +92,31 @@ func TestDetailToggleHintAndKeyByWidth(t *testing.T) {
 		}
 	}
 }
+
+func TestChipsHeight(t *testing.T) {
+	t.Parallel()
+
+	tests := []struct {
+		name  string
+		setup func(*Model)
+		want  int
+	}{
+		{"no chips take no row", func(*Model) {}, 0},
+		{"a filter chip takes one row", func(m *Model) { m.searchText = "alpha" }, 1},
+		{"a scope chip takes one row", func(m *Model) { m.fleetScope = true }, 1},
+		{"both chips share one row", func(m *Model) { m.fleetScope, m.searchText = true, "alpha" }, 1},
+	}
+
+	for _, tt := range tests {
+		t.Run(tt.name, func(t *testing.T) {
+			t.Parallel()
+
+			m := compactModel(120, 40)
+			tt.setup(&m)
+
+			if got := m.chipsHeight(); got != tt.want {
+				t.Errorf("chipsHeight = %d, want %d", got, tt.want)
+			}
+		})
+	}
+}

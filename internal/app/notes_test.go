@@ -12,6 +12,7 @@ import (
 	"github.com/kyleking/aragonite/vcs"
 
 	"github.com/kyleking/gh-repo-dashboard/internal/models"
+	"github.com/kyleking/gh-repo-dashboard/internal/ui/styles"
 )
 
 // TestDetailRegion_KeepsTheFrameHeightFixed holds the footer on screen when the
@@ -222,6 +223,11 @@ func TestNotesPreview_HeadsEachNoteOfSeveral(t *testing.T) {
 		want  []string
 	}{
 		{
+			name:  "a blank note says it is empty",
+			files: []models.NoteFileContent{{Name: ".doing", Content: "\n"}},
+			want:  []string{"(empty)"},
+		},
+		{
 			name:  "one note needs no heading of its own",
 			files: []models.NoteFileContent{{Name: ".doing", Content: "wip"}},
 			want:  []string{"NOTES · 1", "wip"},
@@ -312,4 +318,18 @@ func stepModel(t *testing.T, m *Model, msg tea.Msg) Model {
 
 func sectionOf(lines []string) *preview.Section {
 	return &preview.Section{Elide: true, Rows: lines}
+}
+
+func TestNotesBodyLines_WarnsOnBangLines(t *testing.T) {
+	t.Parallel()
+
+	got := notesBodyLines("  ! blocked\nplain", 40)
+	want := []string{
+		styles.Skin.Warning.Render("  ! blocked"),
+		styles.Skin.Muted.Render("plain"),
+	}
+
+	if len(got) != len(want) || got[0] != want[0] || got[1] != want[1] {
+		t.Errorf("lines = %q, want %q", got, want)
+	}
 }
