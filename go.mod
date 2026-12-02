@@ -11,6 +11,7 @@ require (
 	github.com/charmbracelet/x/exp/golden v0.0.0-20251109135125-8916d276318f
 	github.com/kyleking/aragonite v1.36.0
 	github.com/pelletier/go-toml/v2 v2.4.3
+	github.com/quasilyte/go-ruleguard/dsl v0.3.23
 	github.com/sahilm/fuzzy v0.1.3
 	gopkg.in/yaml.v3 v3.0.1
 )
