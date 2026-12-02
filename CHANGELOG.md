@@ -1,3 +1,11 @@
+## v2.0.3 (2026-12-02)
+
+### Refactor
+
+- unexport the command registry constructor and size parser
+- **filters**: delete the single-mode filter and sort that nothing calls
+- apply modernize and clamp make capacities for the template's new lint rules
+
 ## v2.0.2 (2026-12-02)
 
 ### Fix
