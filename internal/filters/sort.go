@@ -8,30 +8,6 @@ import (
 	"github.com/kyleking/gh-repo-dashboard/internal/models"
 )
 
-// SortPaths returns a copy of paths sorted by the single sort mode, optionally reversed.
-func SortPaths(paths []string, summaries map[string]models.RepoSummary, mode models.SortMode, reverse bool) []string {
-	if len(paths) == 0 {
-		return paths
-	}
-
-	sorted := make([]string, len(paths))
-	copy(sorted, paths)
-
-	sort.Slice(sorted, func(i, j int) bool {
-		si := summaries[sorted[i]]
-		sj := summaries[sorted[j]]
-
-		less := comparePaths(&si, &sj, mode)
-		if reverse {
-			return !less
-		}
-
-		return less
-	})
-
-	return sorted
-}
-
 func comparePaths(a, b *models.RepoSummary, mode models.SortMode) bool {
 	switch mode {
 	case models.SortModeName:

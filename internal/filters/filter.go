@@ -12,18 +12,6 @@ import (
 	"github.com/kyleking/gh-repo-dashboard/internal/models"
 )
 
-// FilterRepos returns the subset of paths whose summary passes the single filter mode.
-func FilterRepos(paths []string, summaries map[string]models.RepoSummary, mode models.FilterMode) []string {
-	if mode == models.FilterModeAll {
-		return paths
-	}
-
-	return filter.Keep(paths, func(path string) bool {
-		summary, ok := summaries[path]
-		return ok && passesFilter(&summary, mode)
-	})
-}
-
 // FilterReposMulti returns the subset of paths whose summary passes every enabled filter, honoring inversion.
 func FilterReposMulti(
 	paths []string, summaries map[string]models.RepoSummary, activeFilters []models.ActiveFilter,
@@ -80,26 +68,6 @@ func passesFilter(s *models.RepoSummary, mode models.FilterMode) bool {
 	default:
 		return true
 	}
-}
-
-// FilterAndSort filters paths by a single mode and search text, then sorts the result.
-func FilterAndSort(
-	paths []string,
-	summaries map[string]models.RepoSummary,
-	filterMode models.FilterMode,
-	sortMode models.SortMode,
-	searchText string,
-	reverse bool,
-) []string {
-	filtered := FilterRepos(paths, summaries, filterMode)
-
-	if searchText != "" {
-		filtered = SearchRepos(filtered, summaries, searchText)
-	}
-
-	sorted := SortPaths(filtered, summaries, sortMode, reverse)
-
-	return sorted
 }
 
 // FilterAndSortMulti filters paths by multiple active filters and search text, then sorts by multiple active sorts.
