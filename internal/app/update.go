@@ -1281,9 +1281,9 @@ func (m Model) jumpDiffFile(delta int) Model {
 			}
 		}
 	} else {
-		for i := len(boundaries) - 1; i >= 0; i-- {
-			if boundaries[i] < m.detailScroll {
-				target = boundaries[i]
+		for _, boundarie := range slices.Backward(boundaries) {
+			if boundarie < m.detailScroll {
+				target = boundarie
 				break
 			}
 		}

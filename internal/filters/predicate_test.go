@@ -93,8 +93,7 @@ func TestParsePredicateErrors(t *testing.T) {
 			if err == nil {
 				t.Fatalf("filters.ParsePredicate(%q) expected error", tt.expr)
 			}
-			var parseErr *filters.ParseError
-			if !errors.As(err, &parseErr) {
+			if _, ok := errors.AsType[*filters.ParseError](err); !ok {
 				t.Errorf("expected *filters.ParseError, got %T", err)
 			}
 		})
@@ -175,8 +174,7 @@ func TestParseGrammar(t *testing.T) {
 		t.Run("rejects "+expr, func(t *testing.T) {
 			t.Parallel()
 			_, err := filters.ParseGrammar(expr, filters.RepoGrammar(filters.Runs{}))
-			var parseErr *filters.ParseError
-			if !errors.As(err, &parseErr) {
+			if _, ok := errors.AsType[*filters.ParseError](err); !ok {
 				t.Errorf("ParseGrammar(%q) error = %v; want *filters.ParseError", expr, err)
 			}
 		})

@@ -562,7 +562,7 @@ func (m *Model) refreshShared() {
 		}
 
 		for i := range group {
-			peers := make([]models.PeerCheckout, 0, len(group)-1)
+			peers := make([]models.PeerCheckout, 0, max(0, len(group)-1))
 
 			for j := range group {
 				if j != i {

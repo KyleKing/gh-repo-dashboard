@@ -1,6 +1,7 @@
 package app
 
 import (
+	"slices"
 	"strconv"
 
 	tea "charm.land/bubbletea/v2"
@@ -76,13 +77,7 @@ func (m Model) visualRange() []string {
 // marked before it opened.
 func (m Model) isMarked(path string) bool {
 	if m.visualMode {
-		for _, p := range m.visualRange() {
-			if p == path {
-				return true
-			}
-		}
-
-		return false
+		return slices.Contains(m.visualRange(), path)
 	}
 
 	return m.selectedPaths[path]

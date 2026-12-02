@@ -154,7 +154,7 @@ func nextLine(body, prefix string) string {
 func lineStarting(t *testing.T, body, want string) string {
 	t.Helper()
 
-	for _, line := range strings.Split(body, "\n") {
+	for line := range strings.SplitSeq(body, "\n") {
 		if strings.HasPrefix(line, want) {
 			return line
 		}

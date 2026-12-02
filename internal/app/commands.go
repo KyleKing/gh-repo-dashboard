@@ -326,7 +326,7 @@ const (
 func parseChangedPaths(out string) []string {
 	var paths []string
 
-	for _, line := range strings.Split(out, "\n") {
+	for line := range strings.SplitSeq(out, "\n") {
 		line = strings.TrimSpace(line)
 		if _, rest, found := strings.Cut(line, " "); found && strings.TrimSpace(rest) != "" {
 			paths = append(paths, strings.TrimSpace(rest))

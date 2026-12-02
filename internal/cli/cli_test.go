@@ -105,11 +105,11 @@ func TestLookupOpenPRs(t *testing.T) {
 		wantCalls int
 	}{
 		{name: "no upstream skips lookup", upstream: "", fresh: true, expected: nil, wantCalls: 0},
-		{name: "cache hit without fresh", upstream: "origin/main", cached: cachedPRs, expected: intPtr(2)},
+		{name: "cache hit without fresh", upstream: "origin/main", cached: cachedPRs, expected: new(2)},
 		{name: "cache miss without fresh skips gh", upstream: "origin/main", expected: nil, wantCalls: 0},
 		{
 			name: "cache miss with fresh fetches", upstream: "origin/main", fresh: true,
-			expected: intPtr(1), wantCalls: 1,
+			expected: new(1), wantCalls: 1,
 		},
 		{
 			name: "fetch error yields nil", upstream: "origin/main", fresh: true,
@@ -141,8 +141,6 @@ func TestLookupOpenPRs(t *testing.T) {
 		})
 	}
 }
-
-func intPtr(n int) *int { return &n }
 
 func TestRepoJSONShape(t *testing.T) {
 	t.Parallel()
@@ -200,7 +198,7 @@ func TestRepoJSONShape(t *testing.T) {
 					BaseRef: "main",
 					Checks:  forge.ChecksStatus{Total: 2, Passing: 1, Pending: 1},
 				},
-				intPtr(3),
+				new(3),
 			),
 			expected: `{"path":"/repos/wip","name":"wip","vcs":"jj","branch":"feature",` +
 				`"upstream":"origin/feature","remote":"acme/wip","remote_id":"github.com/acme/wip",` +

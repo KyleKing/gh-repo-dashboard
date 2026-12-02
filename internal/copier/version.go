@@ -88,7 +88,7 @@ func newestSemverTagFromLsRemote(output string) (string, bool) {
 
 	var tag string
 
-	for _, line := range strings.Split(output, "\n") {
+	for line := range strings.SplitSeq(output, "\n") {
 		fields := strings.Fields(line)
 		if len(fields) != lsRemoteLineFields {
 			continue

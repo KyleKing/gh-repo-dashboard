@@ -427,7 +427,7 @@ func (m Model) notesPanel(width int) panelContent {
 // markdown headings and blanks: the peek is worth a line only if it says
 // something the filename does not.
 func firstContentLine(content string) string {
-	for _, line := range strings.Split(content, "\n") {
+	for line := range strings.SplitSeq(content, "\n") {
 		line = strings.TrimSpace(line)
 		if line == "" || strings.HasPrefix(line, "#") {
 			continue

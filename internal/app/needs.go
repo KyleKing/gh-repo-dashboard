@@ -2,6 +2,7 @@ package app
 
 import (
 	"fmt"
+	"slices"
 	"strconv"
 	"strings"
 
@@ -151,13 +152,7 @@ func prTurn(prs []forge.PullRequest, viewer string) int {
 }
 
 func containsString(list []string, want string) bool {
-	for _, item := range list {
-		if item == want {
-			return true
-		}
-	}
-
-	return false
+	return slices.Contains(list, want)
 }
 
 type tone int

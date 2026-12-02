@@ -141,8 +141,8 @@ func ParseSize(s string) (int64, error) {
 	upper := strings.ToUpper(strings.TrimSuffix(strings.ToUpper(s), "B"))
 	multiplier := int64(1)
 	for i, suffix := range []string{"K", "M", "G", "T"} {
-		if strings.HasSuffix(upper, suffix) {
-			upper = strings.TrimSuffix(upper, suffix)
+		if before, ok := strings.CutSuffix(upper, suffix); ok {
+			upper = before
 			multiplier = int64(1) << (bitsPerSizeStep * (i + 1))
 
 			break

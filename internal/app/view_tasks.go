@@ -292,7 +292,7 @@ func (m Model) renderLog() string {
 	width := max(contentWidth(m.viewWidth()), 1)
 	lines := make([]string, 0, m.bodyHeight())
 	for _, line := range log.lines[min(log.at, len(log.lines)):] {
-		for _, wrapped := range strings.Split(ansi.Hardwrap(line, width, true), "\n") {
+		for wrapped := range strings.SplitSeq(ansi.Hardwrap(line, width, true), "\n") {
 			lines = append(lines, styles.Skin.Body.Render(wrapped))
 		}
 		if len(lines) >= m.bodyHeight() {

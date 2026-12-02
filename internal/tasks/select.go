@@ -118,13 +118,11 @@ func Select(
 	sem := make(chan struct{}, summaryWorkers)
 	var wg sync.WaitGroup
 	for i, path := range paths {
-		wg.Add(1)
-		go func() {
-			defer wg.Done()
+		wg.Go(func() {
 			sem <- struct{}{}
 			defer func() { <-sem }()
 			keep[i] = where(ReadSummary(ctx, path)) && (!dueOnly || sel.Stale(task, path))
-		}()
+		})
 	}
 	wg.Wait()
 

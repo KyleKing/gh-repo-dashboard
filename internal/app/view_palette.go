@@ -597,7 +597,7 @@ func (m Model) renderPaletteResults(results []findResult, width int) string {
 
 	window := visibleRange(m.paletteCursor, len(results), paletteVisibleRows)
 
-	lines := make([]string, 0, window.end-window.start)
+	lines := make([]string, 0, max(0, window.end-window.start))
 	for i := window.start; i < window.end; i++ {
 		r := results[i]
 		selected := i == m.paletteCursor

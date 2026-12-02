@@ -146,13 +146,11 @@ func collectRepos(
 
 	var wg sync.WaitGroup
 	for i, path := range paths {
-		wg.Add(1)
-		go func() {
-			defer wg.Done()
+		wg.Go(func() {
 			sem <- struct{}{}
 			defer func() { <-sem }()
 			repos[i] = loadRepo(ctx, client, path, opts, pred)
-		}()
+		})
 	}
 	wg.Wait()
 

@@ -427,7 +427,7 @@ func TestSelectedRowPaintsEveryCell(t *testing.T) {
 
 	repoList := ""
 
-	for _, line := range strings.Split(compactModel(140, 30).renderTable(), "\n") {
+	for line := range strings.SplitSeq(compactModel(140, 30).renderTable(), "\n") {
 		if strings.Contains(line, "alpha") {
 			repoList = line
 
@@ -531,7 +531,7 @@ func TestHeaderCarriesTheListsNeedsTokens(t *testing.T) {
 	t.Parallel()
 
 	m := focusedModel(160, 45)
-	header := strings.Split(plainText(m.renderScreen()), "\n")[0]
+	header, _, _ := strings.Cut(plainText(m.renderScreen()), "\n")
 
 	for _, want := range []string{"git · main", "↑1", "✎ note", "≡2"} {
 		if !strings.Contains(header, want) {

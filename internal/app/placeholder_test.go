@@ -64,7 +64,7 @@ func TestNotesTab_ContentWrapsToContentWidth(t *testing.T) {
 	got := renderPanel(m, panelNotes)
 
 	width := contentWidth(m.width)
-	for _, line := range strings.Split(got, "\n") {
+	for line := range strings.SplitSeq(got, "\n") {
 		if w := lipgloss.Width(line); w > width {
 			t.Errorf("line %q is %d cells wide, want at most %d", line, w, width)
 		}

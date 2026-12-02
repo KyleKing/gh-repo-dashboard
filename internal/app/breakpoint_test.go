@@ -153,7 +153,7 @@ func TestStandardLayoutKeepsTheColumnHeader(t *testing.T) {
 	t.Parallel()
 
 	m := compactModel(120, 35)
-	first := strings.Split(m.renderTable(), "\n")[0]
+	first, _, _ := strings.Cut(m.renderTable(), "\n")
 
 	if !strings.Contains(plainText(first), "NAME") {
 		t.Errorf("standard layout dropped its header: %q", plainText(first))
