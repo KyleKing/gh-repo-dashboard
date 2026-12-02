@@ -58,8 +58,8 @@ type Registry struct {
 	commands []Command
 }
 
-// NewRegistry builds a Registry from the given commands.
-func NewRegistry(commands ...Command) Registry {
+// newRegistry builds a Registry from the given commands.
+func newRegistry(commands ...Command) Registry {
 	return Registry{commands: commands}
 }
 
@@ -173,7 +173,7 @@ func namesMatching[T any](modes map[string]T, prefix string) []string {
 
 // DefaultRegistry builds the Registry of all built-in ":command" commands.
 func DefaultRegistry() Registry {
-	return NewRegistry(
+	return newRegistry(
 		cleanupCommand(),
 		batchCommand("fetch",
 			"Fetch visible repos, optionally scoped: :fetch [predicate]",

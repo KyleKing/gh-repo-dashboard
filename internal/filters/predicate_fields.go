@@ -62,7 +62,7 @@ func gitSizeField(arg, op, operand string) (Predicate[models.RepoSummary], error
 	if arg != "" {
 		return nil, fmt.Errorf("git_size %w", errNoArgument)
 	}
-	limit, err := ParseSize(operand)
+	limit, err := parseSize(operand)
 	if err != nil {
 		return nil, err
 	}
@@ -135,9 +135,9 @@ func comparator[V cmp.Ordered](op string) (func(a, b V) bool, error) {
 	}
 }
 
-// ParseSize parses a byte count with an optional binary K, M, G, or T suffix
+// parseSize parses a byte count with an optional binary K, M, G, or T suffix
 // ("1G" is 1024^3), as in "500M" or "1.5G".
-func ParseSize(s string) (int64, error) {
+func parseSize(s string) (int64, error) {
 	upper := strings.ToUpper(strings.TrimSuffix(strings.ToUpper(s), "B"))
 	multiplier := int64(1)
 	for i, suffix := range []string{"K", "M", "G", "T"} {
