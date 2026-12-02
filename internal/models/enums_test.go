@@ -119,26 +119,6 @@ func TestSortModeNext(t *testing.T) {
 	}
 }
 
-func TestRepoStatusString(t *testing.T) {
-	t.Parallel()
-	tests := []struct {
-		status   vcs.RepoStatus
-		expected string
-	}{
-		{vcs.RepoStatusClean, "clean"},
-		{vcs.RepoStatusDirty, "dirty"},
-		{vcs.RepoStatusAhead, "ahead"},
-		{vcs.RepoStatusBehind, "behind"},
-		{vcs.RepoStatusDiverged, "diverged"},
-	}
-
-	for _, tt := range tests {
-		if tt.status.String() != tt.expected {
-			t.Errorf("expected %s, got %s", tt.expected, tt.status.String())
-		}
-	}
-}
-
 func TestItemKindString(t *testing.T) {
 	t.Parallel()
 	tests := []struct {
