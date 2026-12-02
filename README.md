@@ -28,15 +28,19 @@ of these instead:
 | [tsrc](https://github.com/your-tools/tsrc) | "Manage groups of git repositories" |
 | [vcstool](https://github.com/dirk-thomas/vcstool) | "Vcstool is a command line tool designed to make working with multiple repositories easier" |
 
-## Install
+## Installation
 
 ```bash
 # GitHub CLI extension
 gh extension install kyleking/gh-repo-dashboard
-# Homebrew
-brew install --cask kyleking/tap/gh-repo-dashboard
 # from source
 go build -o gh-repo-dashboard ./cmd/gh-repo-dashboard
+```
+
+### Homebrew
+
+```bash
+brew install --cask kyleking/tap/gh-repo-dashboard
 ```
 
 ## Quick start
