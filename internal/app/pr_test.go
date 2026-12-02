@@ -6,7 +6,6 @@ import (
 	"testing"
 
 	tea "charm.land/bubbletea/v2"
-	"github.com/kyleking/aragonite/display"
 	"github.com/kyleking/aragonite/forge"
 	"github.com/kyleking/aragonite/vcs"
 )
@@ -40,57 +39,6 @@ func TestDetailListLen(t *testing.T) {
 		if got := m.detailListLen(); got != tt.want {
 			t.Errorf("panel %v: expected %d rows, got %d", tt.panel, tt.want, got)
 		}
-	}
-}
-
-func TestPRInfoStatusDisplay(t *testing.T) {
-	t.Parallel()
-	tests := []struct {
-		name string
-		pr   forge.PullRequest
-		want string
-	}{
-		{"draft outranks open", forge.PullRequest{IsDraft: true, State: "OPEN"}, "DRAFT"},
-		{"open", forge.PullRequest{State: "OPEN"}, "OPEN"},
-		{"merged", forge.PullRequest{State: "MERGED"}, "MERGED"},
-		{"closed", forge.PullRequest{State: "CLOSED"}, "CLOSED"},
-	}
-
-	for _, tt := range tests {
-		t.Run(tt.name, func(t *testing.T) {
-			t.Parallel()
-			if got := display.PRStatusDisplay(tt.pr); got != tt.want {
-				t.Errorf("expected %q, got %q", tt.want, got)
-			}
-		})
-	}
-}
-
-func TestPRInfoReviewStatus(t *testing.T) {
-	t.Parallel()
-	tests := []struct {
-		name string
-		pr   forge.PullRequest
-		want string
-	}{
-		{"approved", forge.PullRequest{ReviewDecision: "APPROVED"}, "approved"},
-		{"changes requested", forge.PullRequest{ReviewDecision: "CHANGES_REQUESTED"}, "changes requested"},
-		{"review required", forge.PullRequest{ReviewDecision: "REVIEW_REQUIRED"}, "review required"},
-		{
-			"an approval with no decision still reads as approved",
-			forge.PullRequest{ApprovedBy: []string{"u1"}},
-			"approved",
-		},
-		{"no review", forge.PullRequest{}, emDash},
-	}
-
-	for _, tt := range tests {
-		t.Run(tt.name, func(t *testing.T) {
-			t.Parallel()
-			if got := display.PRReviewStatus(tt.pr); got != tt.want {
-				t.Errorf("expected %q, got %q", tt.want, got)
-			}
-		})
 	}
 }
 

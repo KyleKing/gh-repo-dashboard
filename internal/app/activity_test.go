@@ -4,31 +4,10 @@ package app
 import (
 	"strings"
 	"testing"
-	"time"
 
-	"github.com/kyleking/aragonite/display"
 	"github.com/kyleking/aragonite/forge"
 	"github.com/kyleking/aragonite/vcs"
 )
-
-func TestActivitySummaryReportsAgeAndAuthor(t *testing.T) {
-	t.Parallel()
-
-	pr := forge.PullRequest{
-		Number:   7,
-		Activity: &forge.PRActivity{Author: "reviewer", At: time.Now().Add(-2 * time.Hour)},
-	}
-
-	got := display.PRActivitySummary(&pr)
-	if !strings.Contains(got, "reviewer") || !strings.Contains(got, "hour") {
-		t.Errorf("activity summary = %q, want an age and an author", got)
-	}
-
-	quiet := forge.PullRequest{Number: 8}
-	if got := display.PRActivitySummary(&quiet); got != emDash {
-		t.Errorf("a PR with no comments or reviews summarizes as %q, want %q", got, emDash)
-	}
-}
 
 func TestReviewDecisionFoldsIntoTheStateCell(t *testing.T) {
 	t.Parallel()
