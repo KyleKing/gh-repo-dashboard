@@ -115,7 +115,7 @@ type parser[T any] struct {
 
 // ParsePredicate parses expressions like "dirty and has_pr",
 // "behind or ahead", "not clean", and "(dirty or behind) and has_pr" against
-// atoms, an atom name to Predicate map such as RepoAtoms() or PRAtoms().
+// atoms, an atom name to Predicate map such as RepoAtoms().
 // Precedence: not > and > or.
 func ParsePredicate[T any](input string, atoms map[string]Predicate[T]) (Predicate[T], error) {
 	return ParseGrammar(input, Grammar[T]{Atoms: atoms})

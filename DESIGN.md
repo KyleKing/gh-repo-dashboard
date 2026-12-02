@@ -317,18 +317,15 @@ comes first so relevance cannot starve one list beside a busier one. No panel
 drops below its border plus one line, and lines nothing claims stay unspent, so
 the column ends where its content does instead of padding boxes with blank rows.
 
-A panel with nothing to list is dropped rather than drawn around the word
-"none": a jj repo has no Stashes panel, and neither does a repo with no pull
-requests. Everything stays on screen while `detailLoading` is set, so the grid
-settles once instead of reflowing under the cursor as data lands, and
-`statusAbsences` puts what was dropped on one Status line so an absence is still
-reported. `snapFocusToShownPanel` runs wherever a message replaces those lists,
-because a cursor parked on a panel that is not drawn would render nothing.
+A jj repo has no Stashes panel. Every other panel keeps its rule when it is
+empty, so the grid does not reflow under the cursor as data lands.
+`snapFocusToShownPanel` runs wherever a message replaces those lists, because a
+cursor parked on a panel that is not drawn, or on a row that is gone, would
+render nothing.
 
 Jump keys live in `panelKeys`, fixed per panel rather than per grid position so
-hiding one cannot move another out from under the fingers, and `panelTitle`
-brackets each inside the panel's own border (`[B]ranches`) instead of naming
-them in a footer legend. The column reads as one vertical list: `moveDetailCursor`
+hiding one cannot move another out from under the fingers, and each panel's rule
+ends with its key. The column reads as one vertical list: `moveDetailCursor`
 carries a move off either end of a panel into its neighbor, so a panel holding
 one row (or none, as Status does) cannot swallow `j`/`k`.
 
@@ -360,7 +357,7 @@ palette opens rather than living only behind `?`; the Repos list's own `/`
 search carries the matching hint for its narrower `r:`/`b:` scope prefix.
 
 Adding a view mode: add the const in `app/app.go`, rendering in a `view_*.go`
-file (dispatched from `renderView` in `view.go`), update handling in
+file (dispatched from `currentScreen` in `screen.go`), update handling in
 `update.go`, and enter/exit navigation.
 
 ## Bubble Tea Patterns
@@ -368,8 +365,8 @@ file (dispatched from `renderView` in `view.go`), update handling in
 The `Model` holds view state (mode, loading, cursor), data (repo paths, filtered
 paths, summaries map), and UI dimensions. `Update` switches on message type and
 returns an updated model plus an optional command. Long-running work runs in Tea
-commands that return messages (for example `loadRepoSummary` returns
-`RepoSummaryLoadedMsg` or `RepoSummaryErrorMsg`). Views render with Lipgloss, reusing
+commands that return messages (for example `loadRepoSummaryCmd` returns a
+`RepoSummaryLoadedMsg` that carries the error, if any). Views render with Lipgloss, reusing
 cached style objects.
 
 Adding a keybinding: register it in `keymap.go`, handle it in `handleKey()`
@@ -384,7 +381,7 @@ Adding a keybinding: register it in `keymap.go`, handle it in `handleKey()`
 - Notes detection (surfacing as a Notes panel in the focused view): every configured notes filename (`.doing`, `doing.md`, `doing.txt`, `TODO.md` by default; overridable via config) present at a repo root is collected as a `models.NoteFile`, not just the first match; surfaces as a count badge in the Status column, the full text in the region `v` opens on the repo list, the focused view's Notes panel with the file body in the detail pane, and the `has_notes` filter/predicate with the `nr` text object; detection is a plain file check outside the VCS abstraction. The Notes panel's `!e` verb hands the file to `$EDITOR` through `tea.ExecProcess`, which is the only path by which the dashboard causes a notes file to be written
 - Configuration: optional TOML at `$XDG_CONFIG_HOME/gh-repo-dashboard/config.toml` (`internal/config`) supplies scan paths, depth, notes filenames, cache TTLs, and the `cache_to_disk` opt-out; flags take precedence
 - Command history: `ExecuteCommand` records recognized commands (capped at 50), shared by the command bar, `:history`, the `.` repeat key, and `--script` runs
-- Parallel checkouts: repos sharing a remote (`RepoSummary.RemoteRepo`, derived from the remote URL) are peers of each other, as are a repo's own worktrees/workspaces; `models.FindPeerCheckouts` and `models.WorktreeCheckouts` build the full set, surfacing unfiltered as a repo-detail header badge, the branch list's CHECKED OUT column, and a branch-detail line, so branch-conflict detection always sees every peer regardless of what GitHub knows about it. A repo with no known remote never peers with anything, since an empty remote would group every unrelated local-only repo. The repo list's `⚠ shared` token flags a repo whose branch another checkout holds, and the `K`-expand Peers row narrows the set further, to `relevantPeers` in `internal/app/peerpr.go`: a peer only counts there if one of its local branches (any of them, not just the one currently checked out) tracks the upstream ref of one of the repo's own open pull requests, matched by `PRInfo.MatchesUpstream` rather than by local branch name so a peer that renamed the branch still counts. Each relevant peer names its own full path rather than just its folder, since a worktree's folder name alone does not say which directory holds it, and is tagged when discovery found it under a different configured scan path than the repo currently open
+- Parallel checkouts: repos sharing a remote (`RepoSummary.RemoteRepo`, derived from the remote URL) are peers of each other, as are a repo's own worktrees/workspaces; `models.FindPeerCheckouts` and `models.WorktreeCheckouts` build the full set, surfacing unfiltered as a repo-detail header badge, the branch list's CHECKED OUT column, and a branch-detail line, so branch-conflict detection always sees every peer regardless of what GitHub knows about it. A repo with no known remote never peers with anything, since an empty remote would group every unrelated local-only repo. The repo list's `⚠ shared` token flags a repo whose branch another checkout holds, and the focused view's Peers panel lists every checkout from `RepoCheckouts`, marking the branches `models.ConflictingBranches` finds held twice
 - Universal find: `;` opens a typed-prefix palette over cache-resident data; `space` checks rows, `,` runs a verb on the set, and a repo set commits to the selected-repos text object so batch operators compose with it
 - Panel verbs: the focused view's write actions sit behind the `,` leader, scoped to the focused panel (`panelActionsFor` in `internal/app/actions.go`) so the letters stay mnemonic without each costing a top-level key. Everything that touches the remote or destroys work is parked behind `ViewModeConfirm` rather than running on the keypress; switching and branch deletion are refused up front when the branch is already checked out here or held by a parallel checkout, and a stash is applied rather than popped so the stash survives a mistake. Results arrive as `ActionResultMsg` and reload the repo's summary and detail
 - Detail pane: renders whatever the panel cursor sits on, from data the panel load already holds. A pull request lists its failing and in-flight checks by name with the settled ones tallied, capped so a wall of failures cannot cost a frame; a stash shows its diffstat, with `!o` swapping in the full patch under a line cap, rendered by whatever external diff command git or `[diff] external` names (difftastic and friends) and printed with the viewer's own styling intact. Both are bounded because `panelDetailLines` is rebuilt several times per frame

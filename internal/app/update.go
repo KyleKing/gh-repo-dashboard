@@ -1326,8 +1326,8 @@ func (m Model) handleActionKey(msg tea.KeyMsg) (tea.Model, tea.Cmd) {
 	return m, nil
 }
 
-// snapFocusToShownPanel moves focus off a panel the grid has dropped for being
-// empty and clamps the row cursor to what the focused panel still lists, so
+// snapFocusToShownPanel moves focus off a panel the grid does not draw (a jj
+// repo's Stashes) and clamps the row cursor to what the focused panel still lists, so
 // the cursor is never parked on a box that is not drawn or a row that is gone.
 // Call it wherever a message replaces the focused repo's lists.
 func (m Model) snapFocusToShownPanel() Model {
