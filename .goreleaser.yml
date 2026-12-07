@@ -58,6 +58,7 @@ changelog:
 release:
   draft: false
   prerelease: auto
+  make_latest: '{{ envOrDefault "MAKE_LATEST" "false" }}'
 
 homebrew_casks:
   - name: gh-repo-dashboard
