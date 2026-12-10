@@ -16,6 +16,7 @@ import (
 	tea "charm.land/bubbletea/v2"
 	"github.com/kyleking/aragonite/cache"
 	"github.com/kyleking/aragonite/keyusage"
+	"github.com/kyleking/aragonite/tui/resume"
 	"github.com/kyleking/aragonite/vcs"
 
 	"github.com/kyleking/gh-repo-dashboard/internal/app"
@@ -326,8 +327,10 @@ func runSubcommand() bool {
 func runTUI(model app.Model, cfg config.Config, rec *keyusage.Recorder) {
 	seen := seenUsage(rec)
 	p := tea.NewProgram(withTasks(model.WithUsage(rec, seen), cfg))
+	stopWatch := resume.Watch(p)
 
 	_, err := p.Run()
+	stopWatch()
 	if closeErr := rec.Close(); closeErr != nil {
 		fmt.Fprintf(os.Stderr, "Warning: closing the usage log: %v\n", closeErr)
 	}
