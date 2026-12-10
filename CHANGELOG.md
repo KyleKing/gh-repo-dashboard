@@ -1,3 +1,9 @@
+## v2.1.0 (2026-12-10)
+
+### Feat
+
+- **tui**: redraw after an external stop and continue
+
 ## v2.0.3 (2026-12-02)
 
 ### Refactor
